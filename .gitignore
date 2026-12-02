@@ -5,3 +5,9 @@
 *.pdb
 /result
 /dist
+.em-sdd
+/.mcp.json
+/AGENTS.md
+/AGENTS.project.md
+/docs
+/.gitattributes
