@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define DM_VERSION "0.2.0"
+#define DM_VERSION "0.3.0"
 
 #define STYLE_COUNT 6
 #define THEME_COUNT 6
