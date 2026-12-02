@@ -1,0 +1,136 @@
+.TH DOTMATRIX 1 "2026" "dotmatrix 0.1.0" "User Commands"
+.SH NAME
+dotmatrix \- animated dot-matrix backdrops for the terminal
+.SH SYNOPSIS
+.B dotmatrix
+[\fIOPTIONS\fR]
+.SH DESCRIPTION
+.B dotmatrix
+fills the terminal with a fine grid of dots lit by one of six slow animations.
+It is meant as a modern alternative to
+.BR cmatrix (1),
+for example as a screensaver or a tmux lock command.
+By default it picks a style at random and cross-fades to another one every 30 seconds.
+.PP
+Colours need a terminal with 256 colours; 24-bit colour is used when
+.B COLORTERM
+says truecolor or 24bit.
+.SH STYLES
+.TP
+.B aurora
+Two slow ribbons of colour behind the dots.
+.TP
+.B ripple
+Rings travelling from the centre to the edges.
+.TP
+.B rain
+Columns of falling dots with fading tails.
+.TP
+.B plasma
+Interfering waves that shift colour.
+.TP
+.B stars
+Dots twinkling on their own timing.
+.TP
+.B radar
+A sweeping beam over faint range rings.
+.SH OPTIONS
+.TP
+.BR \-s ", " \-\-screensaver
+Exit on any key, like
+.B cmatrix \-s.
+Mouse reporting is not enabled.
+.TP
+.BR \-S ", " \-\-style " \fISTYLE\fR"
+Show one style only: a name, a number 1\-6, or
+.B random
+(the default).
+.TP
+.BR \-i ", " \-\-interval " \fISEC\fR"
+Seconds between random style changes; 0 disables them. Default 30.
+.TP
+.BR \-t ", " \-\-theme " \fINAME\fR"
+One of blue (default), red, green, violet, amber, mono.
+.TP
+.BR \-a ", " \-\-accent " \fIRRGGBB\fR"
+Accent colour, overriding the theme.
+.TP
+.BR \-d ", " \-\-dim " \fIRRGGBB\fR"
+Colour of resting dots, overriding the theme.
+.TP
+.BR \-f ", " \-\-fps " \fIN\fR"
+Frames per second, 1\-120. Default 20.
+.TP
+.BR \-v ", " \-\-speed " \fIX\fR"
+Animation speed multiplier. Default 1.
+.TP
+.BR \-c ", " \-\-colors " \fIMODE\fR"
+auto (default), true, 256 or none.
+.TP
+.B \-\-seed \fIN\fR
+Seed for the random style choice.
+.TP
+.B \-\-once
+Print one frame to standard output and exit. Piped output is plain text unless
+.B \-\-colors
+is given.
+.TP
+.B \-\-at \fISEC\fR
+With \fB\-\-once\fR: the animation time to render. Default 0.
+.TP
+.B \-\-size \fICOLS\fRx\fIROWS\fR
+With \fB\-\-once\fR: the frame size. Default: the terminal.
+.TP
+.BR \-l ", " \-\-list
+List styles and themes.
+.TP
+.BR \-V ", " \-\-version
+Print the version.
+.TP
+.BR \-h ", " \-\-help
+Print usage.
+.SH KEYS
+Without \fB\-s\fR:
+.TP
+.BR q ", " Esc
+Quit.
+.TP
+.BR space ", " n
+Next style.
+.TP
+.BR N ", " b
+Previous style.
+.TP
+.B 1\-6
+Pick a style.
+.TP
+.BR + ", " \-
+Faster, slower.
+.TP
+.B p
+Pause or resume.
+.TP
+.B any other key
+Send a ring from the centre.
+.TP
+.B left click
+Send a ring from the pointer.
+.SH EXAMPLES
+As a tmux lock screen:
+.PP
+.nf
+set -g lock-command "dotmatrix -s"
+set -g lock-after-time 300
+.fi
+.PP
+A single calm style in amber:
+.PP
+.nf
+dotmatrix -S aurora -t amber
+.fi
+.SH EXIT STATUS
+0 on success, 1 on a runtime error (for example standard output is not a terminal),
+2 on a usage error.
+.SH SEE ALSO
+.BR cmatrix (1),
+.BR tmux (1)

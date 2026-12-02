@@ -1,0 +1,61 @@
+# dotmatrix
+
+Animated dot-matrix backdrops for the terminal — a modern take on `cmatrix`.
+A fine grid of dots is lit by one of six slow animations (aurora, ripple, rain,
+plasma, stars, radar). It picks one at random and cross-fades to another every
+30 seconds. One C file per concern, no dependencies beyond libc and libm.
+
+```
+dotmatrix -s            # screensaver: any key exits, like cmatrix -s
+dotmatrix               # interactive: keys pick styles, clicks send rings
+dotmatrix -S rain -t green
+dotmatrix --once --size 60x16 --style plasma --at 5 --colors none
+```
+
+## Install
+
+```
+make && sudo make install          # PREFIX=/usr/local by default
+```
+
+With Nix, from a checkout: `nix build` or `nix run`. The flake also exports
+`overlays.default`.
+
+## Use as a tmux lock screen
+
+```tmux
+set -g lock-command "dotmatrix -s"
+set -g lock-after-time 300
+```
+
+## Options
+
+| Option | Meaning |
+|---|---|
+| `-s`, `--screensaver` | exit on any key |
+| `-S`, `--style STYLE` | `aurora` `ripple` `rain` `plasma` `stars` `radar`, `1`-`6`, or `random` (default) |
+| `-i`, `--interval SEC` | seconds between style changes, `0` = never (default 30) |
+| `-t`, `--theme NAME` | `blue` `red` `green` `violet` `amber` `mono` |
+| `-a`, `--accent RRGGBB` / `-d`, `--dim RRGGBB` | custom colours |
+| `-f`, `--fps N` | 1–120 (default 20) |
+| `-v`, `--speed X` | speed multiplier |
+| `-c`, `--colors MODE` | `auto` `true` `256` `none` |
+| `--once [--at SEC] [--size CxR]` | print one frame to stdout |
+| `-l`, `--list`, `-V`, `-h` | list, version, help |
+
+Interactive keys (without `-s`): `q`/Esc quit · space/`n` next · `N`/`b` previous ·
+`1`–`6` pick · `+`/`-` speed · `p` pause · any other key or a left click sends a ring.
+
+## Development
+
+```
+make check          # unit tests (render, rings, output diffing, input) + CLI tests
+```
+
+`--once` renders a deterministic frame, which is what the CLI tests use.
+The styles are a terminal port of a greetd login-screen shader (`backdrop.frag`
+in the author's NixOS config); the maths is the same, the code is separate.
+
+## License
+
+MIT
