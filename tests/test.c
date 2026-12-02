@@ -177,6 +177,15 @@ static void test_colors(void) {
           "bad hex is rejected");
     palette_t p;
     CHECK(palette_preset("RED", &p) && !palette_preset("nope", &p), "presets");
+    CHECK(palette_preset_index("blue") == 0 && palette_preset_index("nope") == -1, "preset index");
+    CHECK(palette_preset_by_index(THEME_COUNT - 1, &p) && !palette_preset_by_index(THEME_COUNT, &p),
+          "preset by index bounds");
+
+    render_set_brightness(10.0f);
+    CHECK(fabsf(render_get_brightness() - 2.0f) < 1e-4f, "brightness clamps high");
+    render_set_brightness(0.1f);
+    CHECK(fabsf(render_get_brightness() - 0.4f) < 1e-4f, "brightness clamps low");
+    render_set_brightness(1.0f);
 }
 
 static void test_input(void) {
@@ -186,6 +195,18 @@ static void test_input(void) {
     CHECK(input_next("3", 1, &ev) == 1 && ev.type == EV_STYLE && ev.arg == 2, "3 selects style index 2");
     CHECK(input_next("7", 1, &ev) == 1 && ev.type == EV_RING, "7 is not a style");
     CHECK(input_next(" ", 1, &ev) == 1 && ev.type == EV_NEXT, "space is next");
+    CHECK(input_next("d", 1, &ev) == 1 && ev.type == EV_DOTS, "d toggles dot size");
+    CHECK(input_next("D", 1, &ev) == 1 && ev.type == EV_DOTS, "D toggles dot size");
+    CHECK(input_next("t", 1, &ev) == 1 && ev.type == EV_THEME_NEXT, "t next theme");
+    CHECK(input_next("T", 1, &ev) == 1 && ev.type == EV_THEME_PREV, "T prev theme");
+    CHECK(input_next("r", 1, &ev) == 1 && ev.type == EV_AUTO_ROTATE, "r toggles auto-rotate");
+    CHECK(input_next("0", 1, &ev) == 1 && ev.type == EV_RESET, "0 resets");
+    CHECK(input_next("]", 1, &ev) == 1 && ev.type == EV_BRIGHTER, "] brighter");
+    CHECK(input_next("[", 1, &ev) == 1 && ev.type == EV_DIMMER, "[ dimmer");
+    CHECK(input_next("m", 1, &ev) == 1 && ev.type == EV_SOUND, "m toggles sound");
+    CHECK(input_next("M", 1, &ev) == 1 && ev.type == EV_SOUND, "M toggles sound");
+    CHECK(input_next("a", 1, &ev) == 1 && ev.type == EV_AUDIO, "a toggles audio");
+    CHECK(input_next("A", 1, &ev) == 1 && ev.type == EV_AUDIO, "A toggles audio");
     CHECK(input_next("x", 1, &ev) == 1 && ev.type == EV_RING, "other keys ring");
     CHECK(input_next("\x01", 1, &ev) == 1 && ev.type == EV_NONE, "control bytes are ignored");
 
@@ -206,6 +227,28 @@ static void test_input(void) {
     CHECK(input_next(two + used, 1, &ev) == 1 && ev.type == EV_QUIT, "then q");
 }
 
+static void test_sound(void) {
+    uint8_t buf[8192];
+    for (int k = 0; k < SND_COUNT; k++) {
+        size_t n = sound_build_wav((sound_kind)k, buf, sizeof buf);
+        CHECK(n > 44, "wav built for kind %d", k);
+        CHECK(memcmp(buf, "RIFF", 4) == 0 && memcmp(buf + 8, "WAVE", 4) == 0, "valid RIFF/WAVE header");
+        int nonzero = 0;
+        for (size_t i = 44; i < n; i++)
+            nonzero |= buf[i] != 0;
+        CHECK(nonzero, "wav pcm has audio");
+    }
+    CHECK(sound_build_wav(SND_RING, buf, 10) == 0, "rejects undersized buffer");
+    CHECK(sound_build_wav((sound_kind)99, buf, sizeof buf) == 0, "rejects invalid kind");
+
+    int16_t silence[64] = {0};
+    int16_t tone[64];
+    for (int i = 0; i < 64; i++)
+        tone[i] = (i & 1) ? 16384 : -16384;
+    CHECK(audio_rms_s16(silence, 64) == 0.0f, "silence rms is zero");
+    CHECK(fabsf(audio_rms_s16(tone, 64) - 0.5f) < 0.01f, "half-scale square wave rms is 0.5");
+}
+
 int main(void) {
     test_style_names();
     test_field_ranges();
@@ -214,6 +257,7 @@ int main(void) {
     test_emit();
     test_colors();
     test_input();
+    test_sound();
     if (failures) {
         fprintf(stderr, "%d check(s) failed\n", failures);
         return 1;

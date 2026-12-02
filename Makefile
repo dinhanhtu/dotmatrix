@@ -12,13 +12,14 @@ endif
 ifeq ($(TARGET_OS),windows)
 TERM_SRC = src/term_win.c
 EXE      = .exe
+LDLIBS  += -lwinmm -lole32 -luuid
 else
 TERM_SRC = src/term.c
 EXE      =
 endif
 
-SRC  = src/main.c src/styles.c src/render.c src/input.c $(TERM_SRC)
-LIB  = src/styles.c src/render.c src/input.c
+SRC  = src/main.c src/styles.c src/render.c src/input.c src/sound.c src/audio.c $(TERM_SRC)
+LIB  = src/styles.c src/render.c src/input.c src/sound.c src/audio.c
 
 all: dotmatrix$(EXE)
 

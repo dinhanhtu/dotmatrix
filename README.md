@@ -53,11 +53,14 @@ set -g lock-after-time 300
 | `-v`, `--speed X` | speed multiplier |
 | `-c`, `--colors MODE` | `auto` `true` `256` `none` |
 | `--dots SIZE` | `small` (default) or `large` dot glyphs |
+| `--sound` | enable sound effects on keys and clicks |
+| `--audio` | react to speaker audio output (music, meetings) |
 | `--once [--at SEC] [--size CxR]` | print one frame to stdout |
 | `-l`, `--list`, `-V`, `-h` | list, version, help |
 
 Interactive keys (without `-s`): `q`/Esc quit · space/`n` next · `N`/`b` previous ·
-`1`–`6` pick · `+`/`-` speed · `p` pause · any other key or a left click sends a ring.
+`1`–`6` pick · `r` auto-rotate · `t`/`T` theme · `d` dot size · `+`/`-` speed ·
+`[`/`]` brightness · `p` pause · `m` sound · `a` audio-reactive · `0` reset · any other key or a left click sends a ring.
 
 ## Development
 

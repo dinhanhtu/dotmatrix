@@ -21,6 +21,9 @@ typedef struct {
     int cols, rows;     /* --once: size; 0 = terminal */
     int have_colors;
     color_mode colors;
+    int sound;
+    int audio;
+    int theme_idx;
     palette_t pal;
     unsigned seed;
     int have_seed;
@@ -42,6 +45,8 @@ static void usage(FILE *f) {
         "  -v, --speed X         animation speed multiplier (default 1)\n"
         "  -c, --colors MODE     auto|true|256|none (default auto)\n"
         "      --dots SIZE       small|large dot glyphs (default small)\n"
+        "      --sound           enable sound effects on keys and clicks\n"
+        "      --audio           react to speaker audio output (music, meetings)\n"
         "      --seed N          seed the random style choice\n"
         "      --once            print one frame to stdout and exit\n"
         "      --at SEC          with --once: animation time (default 0)\n"
@@ -51,7 +56,8 @@ static void usage(FILE *f) {
         "  -h, --help\n"
         "\n"
         "Keys (without -s): q/Esc quit, space/n next, N/b previous, 1-6 pick a style,\n"
-        "+/- speed, p pause. Any other key or a mouse click sends a ring.\n");
+        "r auto-rotate, t/T theme, d dot size, +/- speed, [/] brightness, p pause,\n"
+        "m sound, a audio-reactive, 0 reset. Any other key or a mouse click sends a ring.\n");
 }
 
 static void list_all(void) {
@@ -69,7 +75,9 @@ static int parse_options(int argc, char **argv, options_t *o) {
         {"fps", required_argument, 0, 'f'}, {"speed", required_argument, 0, 'v'},
         {"colors", required_argument, 0, 'c'}, {"seed", required_argument, 0, 1000},
         {"once", no_argument, 0, 1001}, {"at", required_argument, 0, 1002},
-        {"size", required_argument, 0, 1003}, {"dots", required_argument, 0, 1004}, {"list", no_argument, 0, 'l'},
+        {"size", required_argument, 0, 1003}, {"dots", required_argument, 0, 1004},
+        {"sound", no_argument, 0, 1005}, {"audio", no_argument, 0, 1006},
+        {"list", no_argument, 0, 'l'},
         {"version", no_argument, 0, 'V'}, {"help", no_argument, 0, 'h'}, {0, 0, 0, 0},
     };
     int c;
@@ -84,12 +92,16 @@ static int parse_options(int argc, char **argv, options_t *o) {
             }
             break;
         case 'i': o->interval = atof(optarg); break;
-        case 't':
-            if (!palette_preset(optarg, &o->pal)) {
+        case 't': {
+            int idx = palette_preset_index(optarg);
+            if (idx < 0) {
                 fprintf(stderr, "dotmatrix: unknown theme '%s' (see --list)\n", optarg);
                 return -1;
             }
+            o->theme_idx = idx;
+            palette_preset_by_index(idx, &o->pal);
             break;
+        }
         case 'a':
             if (!palette_parse_hex(optarg, &o->pal.accent)) {
                 fprintf(stderr, "dotmatrix: --accent wants RRGGBB, got '%s'\n", optarg);
@@ -144,6 +156,8 @@ static int parse_options(int argc, char **argv, options_t *o) {
                 return -1;
             }
             break;
+        case 1005: o->sound = 1; break;
+        case 1006: o->audio = 1; break;
         case 'l': list_all(); exit(0);
         case 'V': printf("dotmatrix %s\n", DM_VERSION); exit(0);
         case 'h': usage(stdout); exit(0);
@@ -206,18 +220,37 @@ static int run_live(const options_t *o, color_mode mode) {
 
     const double frame = 1.0 / o->fps;
     double speed = o->speed, paused_at = -1;
+    palette_t pal = o->pal;
+    int theme_idx = o->theme_idx;
+    int sound_on = o->sound;
+    int audio_on = o->audio && audio_start() == 0;
+    int auto_rotate = o->style < 0;
+    double rot_interval = o->interval > 0 ? o->interval : 30.0;
     double last = term_now(), start = last;
-    double fade_start = -1000.0, next_switch = o->interval > 0 ? o->interval : -1;
+    double fade_start = -1000.0, next_switch = (auto_rotate && o->interval > 0) ? o->interval : -1;
     /* Terminals may answer the mode switches above; those bytes are not a keypress. */
     const double quiet_until = start + 0.4;
     int quit = 0;
 
     while (!quit && !term_interrupted()) {
         double t0 = term_now();
+        double dt = t0 - last;
         if (paused_at < 0)
-            sc.time += (float)((t0 - last) * speed);
+            sc.time += (float)(dt * speed);
         last = t0;
         double wall = t0 - start;
+
+        if (audio_on) {
+            int beat = 0;
+            audio_poll((float)dt, &sc.audio_level, &beat);
+            if (beat && sc.resx > 0 && sc.resy > 0) {
+                float ox = sc.resx * (0.25f + 0.5f * ((float)rand() / (float)RAND_MAX));
+                float oy = sc.resy * (0.25f + 0.5f * ((float)rand() / (float)RAND_MAX));
+                scene_fire(&sc, RING_SOFT, ox, oy);
+            }
+        } else {
+            sc.audio_level = 0.0f;
+        }
 
         int c, r;
         if (term_size(&c, &r) != 0)
@@ -238,18 +271,18 @@ static int run_live(const options_t *o, color_mode mode) {
             memset(prev, 0xff, (size_t)cols * rows * sizeof *prev); /* differs from anything rendered */
         }
 
-        if (o->style < 0 && next_switch > 0 && wall >= next_switch) {
+        if (auto_rotate && next_switch > 0 && wall >= next_switch) {
             sc.style_a = sc.style_b;
             sc.style_b = pick_other(sc.style_b);
             fade_start = wall;
-            next_switch = wall + o->interval;
+            next_switch = wall + rot_interval;
         }
         {
             double b = (wall - fade_start) / FADE_SEC;
             sc.blend = (float)(b < 0 ? 0 : b > 1 ? 1 : b);
         }
 
-        render_frame(&sc, &o->pal, mode, cur, cols, rows);
+        render_frame(&sc, &pal, mode, cur, cols, rows);
         size_t n = emit_diff(prev, cur, cols, rows, mode, out);
         if (n > 0 && term_write(out, n) != 0)
             break;
@@ -278,23 +311,69 @@ static int run_live(const options_t *o, color_mode mode) {
                     sc.style_a = sc.style_b;
                     sc.style_b = to;
                     fade_start = wall;
-                    if (o->style < 0 && o->interval > 0)
-                        next_switch = wall + o->interval;
+                    if (auto_rotate)
+                        next_switch = wall + rot_interval;
+                    if (sound_on)
+                        sound_play(SND_STYLE);
                 }
                 break;
             }
             case EV_FASTER: speed = speed * 1.25 > 8 ? 8 : speed * 1.25; break;
             case EV_SLOWER: speed = speed / 1.25 < 0.1 ? 0.1 : speed / 1.25; break;
             case EV_PAUSE: paused_at = paused_at < 0 ? sc.time : -1; break;
-            case EV_RING: scene_fire(&sc, RING_SOFT, sc.resx * 0.5f, sc.resy * 0.5f); break;
+            case EV_DOTS:
+                render_set_dots(!render_get_dots());
+                memset(prev, 0xff, (size_t)cols * rows * sizeof *prev);
+                break;
+            case EV_THEME_NEXT:
+                theme_idx = (theme_idx + 1) % THEME_COUNT;
+                palette_preset_by_index(theme_idx, &pal);
+                break;
+            case EV_THEME_PREV:
+                theme_idx = theme_idx <= 0 ? THEME_COUNT - 1 : theme_idx - 1;
+                palette_preset_by_index(theme_idx, &pal);
+                break;
+            case EV_AUTO_ROTATE:
+                auto_rotate = !auto_rotate;
+                next_switch = auto_rotate ? wall + rot_interval : -1;
+                break;
+            case EV_RESET:
+                speed = 1.0;
+                paused_at = -1;
+                render_set_brightness(1.0f);
+                break;
+            case EV_BRIGHTER: render_set_brightness(render_get_brightness() * 1.15f); break;
+            case EV_DIMMER: render_set_brightness(render_get_brightness() / 1.15f); break;
+            case EV_SOUND:
+                sound_on = !sound_on;
+                if (sound_on)
+                    sound_play(SND_RING);
+                break;
+            case EV_AUDIO:
+                if (audio_on) {
+                    audio_stop();
+                    audio_on = 0;
+                } else if (audio_start() == 0) {
+                    audio_on = 1;
+                }
+                break;
+            case EV_RING:
+                scene_fire(&sc, RING_SOFT, sc.resx * 0.5f, sc.resy * 0.5f);
+                if (sound_on)
+                    sound_play(SND_RING);
+                break;
             case EV_CLICK:
                 scene_fire(&sc, RING_WAVE, (ev.x + 0.5f) * CELL_W, (ev.y + 0.5f) * CELL_H);
+                if (sound_on)
+                    sound_play(SND_CLICK);
                 break;
             case EV_NONE: break;
             }
         }
     }
 
+    audio_stop();
+    sound_cleanup();
     free(prev); free(cur); free(out);
     return rc;
 }

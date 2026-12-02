@@ -71,7 +71,14 @@ auto (default), true, 256 or none.
 small (default) or large. Brightness is shown by colour and by glyph size.
 Brighter dots are drawn with larger glyphs. With small, only the two tiny dots
 are used and brightness is shown by colour alone; large also uses the bullet
-and the full circle.
+for brighter dots.
+.TP
+.B \-\-sound
+Enable interactive sound effects on key presses and mouse clicks.
+.TP
+.B \-\-audio
+React to speaker audio output (music, meetings). Uses PipeWire or PulseAudio on
+Linux and WASAPI on Windows.
 .TP
 .B \-\-seed \fIN\fR
 Seed for the random style choice.
@@ -110,11 +117,32 @@ Previous style.
 .B 1\-6
 Pick a style.
 .TP
+.B r
+Toggle automatic style rotation.
+.TP
+.BR t ", " T
+Next or previous colour theme.
+.TP
+.B d
+Toggle dot size (small or large).
+.TP
 .BR + ", " \-
 Faster, slower.
 .TP
+.BR [ ", " ]
+Dimmer, brighter.
+.TP
 .B p
 Pause or resume.
+.TP
+.B m
+Toggle sound effects on or off.
+.TP
+.B a
+Toggle audio-reactive mode (reacts to speaker output) on or off.
+.TP
+.B 0
+Reset speed, brightness, and unpause.
 .TP
 .B any other key
 Send a ring from the centre.

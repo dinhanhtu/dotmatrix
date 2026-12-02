@@ -8,6 +8,7 @@
 #define DM_VERSION "0.2.0"
 
 #define STYLE_COUNT 6
+#define THEME_COUNT 6
 #define MAX_PULSES 8
 
 /* Virtual pixel space: one terminal column is 8 px wide, one row 16 px tall,
@@ -34,6 +35,7 @@ typedef struct {
     float resx, resy;     /* virtual px */
     int style_a, style_b; /* style being faded out / in */
     float blend;          /* 0 = all style_a, 1 = all style_b */
+    float audio_level;    /* 0..1 speaker energy when audio-reactive is on */
     pulse_t pulses[MAX_PULSES];
     int next_pulse;
 } scene_t;
@@ -69,7 +71,12 @@ void scene_rings(const scene_t *sc, float px, float py, float *soft, float *wave
 /* render.c */
 int palette_parse_hex(const char *s, v3 *out);
 int palette_preset(const char *name, palette_t *out);
+int palette_preset_index(const char *name);
+int palette_preset_by_index(int idx, palette_t *out);
 void render_set_dots(int large); /* 0 = small (default), 1 = large */
+int render_get_dots(void);
+void render_set_brightness(float b);
+float render_get_brightness(void);
 uint32_t pack_color(v3 c, color_mode mode);
 void render_frame(const scene_t *sc, const palette_t *pal, color_mode mode,
                   cell_t *cells, int cols, int rows);
@@ -84,7 +91,8 @@ size_t emit_plain(const cell_t *cur, int cols, int rows, color_mode mode, char *
 /* input.c */
 typedef enum {
     EV_NONE, EV_QUIT, EV_NEXT, EV_PREV, EV_STYLE, EV_FASTER, EV_SLOWER,
-    EV_PAUSE, EV_RING, EV_CLICK
+    EV_PAUSE, EV_DOTS, EV_THEME_NEXT, EV_THEME_PREV, EV_AUTO_ROTATE,
+    EV_RESET, EV_BRIGHTER, EV_DIMMER, EV_SOUND, EV_AUDIO, EV_RING, EV_CLICK
 } ev_type;
 
 typedef struct {
@@ -95,6 +103,18 @@ typedef struct {
 
 /* Decodes one event from the front of buf; returns bytes consumed (>= 1). */
 size_t input_next(const char *buf, size_t len, event_t *ev);
+
+/* sound.c */
+typedef enum { SND_RING = 0, SND_CLICK = 1, SND_STYLE = 2, SND_COUNT = 3 } sound_kind;
+size_t sound_build_wav(sound_kind kind, uint8_t *buf, size_t cap);
+void sound_play(sound_kind kind);
+void sound_cleanup(void);
+
+/* audio.c */
+int audio_start(void);
+void audio_stop(void);
+void audio_poll(float dt, float *out_level, int *out_beat);
+float audio_rms_s16(const int16_t *samples, size_t count);
 
 /* term.c (POSIX) or term_win.c (Windows) */
 int term_stdout_is_tty(void);

@@ -28,21 +28,30 @@ int palette_parse_hex(const char *s, v3 *out) {
     return 1;
 }
 
-static const struct { const char *name, *accent, *dim; } PRESETS[] = {
+static const struct { const char *name, *accent, *dim; } PRESETS[THEME_COUNT] = {
     {"blue", "00b0f0", "1a3850"}, {"red", "ff7a3d", "3a201c"},
     {"green", "3ddc84", "17402a"}, {"violet", "b48cff", "2e2350"},
     {"amber", "ffb000", "40300a"}, {"mono", "e0e0e0", "3a3a3a"},
 };
 
-int palette_preset(const char *name, palette_t *out) {
-    for (size_t i = 0; i < sizeof PRESETS / sizeof *PRESETS; i++) {
-        if (strcasecmp(name, PRESETS[i].name) == 0) {
-            palette_parse_hex(PRESETS[i].accent, &out->accent);
-            palette_parse_hex(PRESETS[i].dim, &out->dim);
-            return 1;
-        }
+int palette_preset_index(const char *name) {
+    for (int i = 0; i < THEME_COUNT; i++) {
+        if (strcasecmp(name, PRESETS[i].name) == 0)
+            return i;
     }
-    return 0;
+    return -1;
+}
+
+int palette_preset_by_index(int idx, palette_t *out) {
+    if (idx < 0 || idx >= THEME_COUNT)
+        return 0;
+    palette_parse_hex(PRESETS[idx].accent, &out->accent);
+    palette_parse_hex(PRESETS[idx].dim, &out->dim);
+    return 1;
+}
+
+int palette_preset(const char *name, palette_t *out) {
+    return palette_preset_by_index(palette_preset_index(name), out);
 }
 
 /* ---- colour packing ---------------------------------------------------- */
@@ -94,6 +103,8 @@ uint32_t pack_color(v3 c, color_mode mode) {
 
 /* ---- frame ------------------------------------------------------------- */
 
+static float dot_brightness = 1.0f;
+
 static v3 styled(const scene_t *sc, float px, float py) {
     if (sc->blend < 0.001f)
         return style_field(sc->style_a, sc, px, py);
@@ -130,10 +141,11 @@ void render_frame(const scene_t *sc, const palette_t *pal, color_mode mode,
                 v3 fd = styled(sc, dx, py);
                 float glow = clampf(fd.x, 0, 1);
                 float lit = clampf(glow + soft + wave, 0, 1);
-                v3 col = mixv(pal->dim, mixv(accent, second, fd.z), glow * 0.9f);
+                v3 col = mixv(pal->dim, mixv(accent, second, fd.z), glow);
                 col = mixv(col, accent, soft);
                 col = mixv(col, flash, wave);
-                float a = 0.55f + 0.45f * lit;
+                col = mixv(col, (v3){1.0f, 1.0f, 1.0f}, glow * glow * 0.28f);
+                float a = (0.80f + 0.20f * lit) * dot_brightness;
                 ce->fg = pack_color((v3){col.x * a, col.y * a, col.z * a}, mode);
                 ce->glyph = lit < 0.12f ? 0 : lit < 0.4f ? 1 : lit < 0.8f ? 2 : 3;
             }
@@ -147,11 +159,14 @@ void render_frame(const scene_t *sc, const palette_t *pal, color_mode mode,
  * dots, so brightness is carried by colour alone. */
 static const char *const GLYPHS[2][GLYPH_COUNT] = {
     {"\xc2\xb7", "\xe2\x88\x99", "\xe2\x88\x99", "\xe2\x88\x99"}, /* · ∙ ∙ ∙ */
-    {"\xc2\xb7", "\xe2\x88\x99", "\xe2\x80\xa2", "\xe2\x97\x8f"}, /* · ∙ • ● */
+    {"\xc2\xb7", "\xe2\x88\x99", "\xe2\x80\xa2", "\xe2\x80\xa2"}, /* · ∙ • • */
 };
 static int dots_large;
 
 void render_set_dots(int large) { dots_large = large != 0; }
+int render_get_dots(void) { return dots_large; }
+void render_set_brightness(float b) { dot_brightness = clampf(b, 0.4f, 2.0f); }
+float render_get_brightness(void) { return dot_brightness; }
 
 /* Every cell: cursor move (<=14) + bg (<=19) + fg (<=19) + glyph (3). */
 size_t emit_capacity(int cols, int rows) {

@@ -49,6 +49,15 @@ size_t input_next(const char *buf, size_t len, event_t *ev) {
     case '+': case '=': ev->type = EV_FASTER; break;
     case '-': case '_': ev->type = EV_SLOWER; break;
     case 'p': case 'P': ev->type = EV_PAUSE; break;
+    case 'd': case 'D': ev->type = EV_DOTS; break;
+    case 't': ev->type = EV_THEME_NEXT; break;
+    case 'T': ev->type = EV_THEME_PREV; break;
+    case 'r': case 'R': ev->type = EV_AUTO_ROTATE; break;
+    case '0': ev->type = EV_RESET; break;
+    case ']': ev->type = EV_BRIGHTER; break;
+    case '[': ev->type = EV_DIMMER; break;
+    case 'm': case 'M': ev->type = EV_SOUND; break;
+    case 'a': case 'A': ev->type = EV_AUDIO; break;
     default:
         if (c >= '1' && c <= '0' + STYLE_COUNT) {
             ev->type = EV_STYLE;
