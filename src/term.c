@@ -39,6 +39,10 @@ int term_write(const char *buf, size_t len) {
 
 #define WRITE_LIT(s) term_write((s), sizeof(s) - 1)
 
+void term_stdout_init(void) {}
+
+int term_stdout_is_tty(void) { return isatty(STDOUT_FILENO); }
+
 void term_leave(void) {
     if (!entered)
         return;

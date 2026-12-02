@@ -41,6 +41,7 @@ static void usage(FILE *f) {
         "  -f, --fps N           frames per second (default 20)\n"
         "  -v, --speed X         animation speed multiplier (default 1)\n"
         "  -c, --colors MODE     auto|true|256|none (default auto)\n"
+        "      --dots SIZE       small|large dot glyphs (default small)\n"
         "      --seed N          seed the random style choice\n"
         "      --once            print one frame to stdout and exit\n"
         "      --at SEC          with --once: animation time (default 0)\n"
@@ -68,7 +69,7 @@ static int parse_options(int argc, char **argv, options_t *o) {
         {"fps", required_argument, 0, 'f'}, {"speed", required_argument, 0, 'v'},
         {"colors", required_argument, 0, 'c'}, {"seed", required_argument, 0, 1000},
         {"once", no_argument, 0, 1001}, {"at", required_argument, 0, 1002},
-        {"size", required_argument, 0, 1003}, {"list", no_argument, 0, 'l'},
+        {"size", required_argument, 0, 1003}, {"dots", required_argument, 0, 1004}, {"list", no_argument, 0, 'l'},
         {"version", no_argument, 0, 'V'}, {"help", no_argument, 0, 'h'}, {0, 0, 0, 0},
     };
     int c;
@@ -135,6 +136,14 @@ static int parse_options(int argc, char **argv, options_t *o) {
                 return -1;
             }
             break;
+        case 1004:
+            if (!strcmp(optarg, "small")) render_set_dots(0);
+            else if (!strcmp(optarg, "large")) render_set_dots(1);
+            else {
+                fprintf(stderr, "dotmatrix: --dots is small or large\n");
+                return -1;
+            }
+            break;
         case 'l': list_all(); exit(0);
         case 'V': printf("dotmatrix %s\n", DM_VERSION); exit(0);
         case 'h': usage(stdout); exit(0);
@@ -153,6 +162,7 @@ static int pick_other(int current) {
 }
 
 static int run_once(const options_t *o, color_mode mode) {
+    term_stdout_init();
     int cols = o->cols, rows = o->rows;
     if (cols == 0 && term_size(&cols, &rows) != 0) {
         cols = 80;
@@ -179,7 +189,7 @@ static int run_once(const options_t *o, color_mode mode) {
 }
 
 static int run_live(const options_t *o, color_mode mode) {
-    if (!isatty(STDOUT_FILENO)) {
+    if (!term_stdout_is_tty()) {
         fprintf(stderr, "dotmatrix: stdout is not a terminal (use --once to print a frame)\n");
         return 1;
     }
@@ -297,7 +307,7 @@ int main(int argc, char **argv) {
 
     srand(o.have_seed ? o.seed : (unsigned)(term_now() * 1000.0) ^ (unsigned)getpid());
     color_mode mode = o.have_colors ? o.colors : term_detect_colors();
-    if (o.once && !o.have_colors && !isatty(STDOUT_FILENO))
+    if (o.once && !o.have_colors && !term_stdout_is_tty())
         mode = COLORS_NONE; /* piped output defaults to plain text */
 
     return o.once ? run_once(&o, mode) : run_live(&o, mode);

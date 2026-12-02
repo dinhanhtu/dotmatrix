@@ -1,4 +1,4 @@
-.TH DOTMATRIX 1 "2026" "dotmatrix 0.1.0" "User Commands"
+.TH DOTMATRIX 1 "2026" "dotmatrix 0.2.0" "User Commands"
 .SH NAME
 dotmatrix \- animated dot-matrix backdrops for the terminal
 .SH SYNOPSIS
@@ -66,6 +66,12 @@ Animation speed multiplier. Default 1.
 .TP
 .BR \-c ", " \-\-colors " \fIMODE\fR"
 auto (default), true, 256 or none.
+.TP
+.B \-\-dots \fISIZE\fR
+small (default) or large. Brightness is shown by colour and by glyph size.
+Brighter dots are drawn with larger glyphs. With small, only the two tiny dots
+are used and brightness is shown by colour alone; large also uses the bullet
+and the full circle.
 .TP
 .B \-\-seed \fIN\fR
 Seed for the random style choice.

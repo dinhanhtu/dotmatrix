@@ -1,3 +1,7 @@
 /dotmatrix
+/dotmatrix.exe
 /tests/test
+/tests/test.exe
+*.pdb
 /result
+/dist

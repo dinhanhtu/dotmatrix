@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define DM_VERSION "0.1.0"
+#define DM_VERSION "0.2.0"
 
 #define STYLE_COUNT 6
 #define MAX_PULSES 8
@@ -69,6 +69,7 @@ void scene_rings(const scene_t *sc, float px, float py, float *soft, float *wave
 /* render.c */
 int palette_parse_hex(const char *s, v3 *out);
 int palette_preset(const char *name, palette_t *out);
+void render_set_dots(int large); /* 0 = small (default), 1 = large */
 uint32_t pack_color(v3 c, color_mode mode);
 void render_frame(const scene_t *sc, const palette_t *pal, color_mode mode,
                   cell_t *cells, int cols, int rows);
@@ -95,7 +96,9 @@ typedef struct {
 /* Decodes one event from the front of buf; returns bytes consumed (>= 1). */
 size_t input_next(const char *buf, size_t len, event_t *ev);
 
-/* term.c */
+/* term.c (POSIX) or term_win.c (Windows) */
+int term_stdout_is_tty(void);
+void term_stdout_init(void); /* binary stdout; enables escape codes on Windows */
 int term_enter(int mouse);
 void term_leave(void);
 int term_size(int *cols, int *rows);

@@ -136,7 +136,12 @@ static void test_emit(void) {
     out[n] = 0;
     CHECK(strstr(out, "\x1b[3;5H") != NULL, "cursor goes to row 3, col 5");
     CHECK(strstr(out, "\x1b[38;2;16;32;48m") != NULL, "truecolor foreground");
-    CHECK(strstr(out, "\xe2\x80\xa2") != NULL, "bullet glyph");
+    CHECK(strstr(out, "\xe2\x88\x99") != NULL, "small dots: glyph 2 is the bullet operator");
+    render_set_dots(1);
+    n = emit_diff(prev, cur, C, R, COLORS_TRUE, out);
+    out[n] = 0;
+    CHECK(strstr(out, "\xe2\x80\xa2") != NULL, "large dots: glyph 2 is the bullet");
+    render_set_dots(0);
 
     n = emit_diff(prev, cur, C, R, COLORS_NONE, out);
     out[n] = 0;

@@ -143,12 +143,15 @@ void render_frame(const scene_t *sc, const palette_t *pal, color_mode mode,
 
 /* ---- output ------------------------------------------------------------ */
 
-static const char *const GLYPHS[GLYPH_COUNT] = {
-    "\xc2\xb7",     /* · */
-    "\xe2\x88\x99", /* ∙ */
-    "\xe2\x80\xa2", /* • */
-    "\xe2\x97\x8f", /* ● */
+/* Brightness steps. Size comes from the glyph; "small" uses only the two tiny
+ * dots, so brightness is carried by colour alone. */
+static const char *const GLYPHS[2][GLYPH_COUNT] = {
+    {"\xc2\xb7", "\xe2\x88\x99", "\xe2\x88\x99", "\xe2\x88\x99"}, /* · ∙ ∙ ∙ */
+    {"\xc2\xb7", "\xe2\x88\x99", "\xe2\x80\xa2", "\xe2\x97\x8f"}, /* · ∙ • ● */
 };
+static int dots_large;
+
+void render_set_dots(int large) { dots_large = large != 0; }
 
 /* Every cell: cursor move (<=14) + bg (<=19) + fg (<=19) + glyph (3). */
 size_t emit_capacity(int cols, int rows) {
@@ -168,8 +171,9 @@ static size_t put_glyph(char *out, const cell_t *c) {
         out[0] = ' ';
         return 1;
     }
-    size_t n = strlen(GLYPHS[c->glyph]);
-    memcpy(out, GLYPHS[c->glyph], n);
+    const char *g = GLYPHS[dots_large][c->glyph];
+    size_t n = strlen(g);
+    memcpy(out, g, n);
     return n;
 }
 

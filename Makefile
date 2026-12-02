@@ -5,26 +5,38 @@ CFLAGS  += -std=c11 -Wall -Wextra -Wpedantic
 LDLIBS  += -lm
 PREFIX  ?= /usr/local
 
-SRC  = src/main.c src/styles.c src/render.c src/input.c src/term.c
+# Windows (native MSYS2/MinGW, or cross: make TARGET_OS=windows CC=...).
+ifeq ($(OS),Windows_NT)
+TARGET_OS ?= windows
+endif
+ifeq ($(TARGET_OS),windows)
+TERM_SRC = src/term_win.c
+EXE      = .exe
+else
+TERM_SRC = src/term.c
+EXE      =
+endif
+
+SRC  = src/main.c src/styles.c src/render.c src/input.c $(TERM_SRC)
 LIB  = src/styles.c src/render.c src/input.c
 
-all: dotmatrix
+all: dotmatrix$(EXE)
 
-dotmatrix: $(SRC) src/dotmatrix.h
+dotmatrix$(EXE): $(SRC) src/dotmatrix.h
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRC) $(LDLIBS)
 
-tests/test: tests/test.c $(LIB) src/dotmatrix.h
+tests/test$(EXE): tests/test.c $(LIB) src/dotmatrix.h
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ tests/test.c $(LIB) $(LDLIBS)
 
-check: tests/test dotmatrix
-	./tests/test
-	./tests/cli.sh ./dotmatrix
+check: tests/test$(EXE) dotmatrix$(EXE)
+	./tests/test$(EXE)
+	./tests/cli.sh ./dotmatrix$(EXE)
 
-install: dotmatrix
-	install -Dm755 dotmatrix $(DESTDIR)$(PREFIX)/bin/dotmatrix
+install: dotmatrix$(EXE)
+	install -Dm755 dotmatrix$(EXE) $(DESTDIR)$(PREFIX)/bin/dotmatrix
 	install -Dm644 man/dotmatrix.1 $(DESTDIR)$(PREFIX)/share/man/man1/dotmatrix.1
 
 clean:
-	rm -f dotmatrix tests/test
+	rm -f dotmatrix dotmatrix.exe tests/test tests/test.exe *.pdb tests/*.pdb
 
 .PHONY: all check install clean
