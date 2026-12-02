@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 CC      ?= cc
 CFLAGS  ?= -O2
 CFLAGS  += -std=c11 -Wall -Wextra -Wpedantic

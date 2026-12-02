@@ -15,11 +15,12 @@ dotmatrix --once --size 60x16 --style plasma --at 5 --colors none
 ## Install
 
 ```
+git clone https://github.com/travisdinh/dotmatrix && cd dotmatrix
 make && sudo make install          # PREFIX=/usr/local by default
 ```
 
-With Nix, from a checkout: `nix build` or `nix run`. The flake also exports
-`overlays.default`.
+With Nix: `nix run github:travisdinh/dotmatrix -- -s`, or add it as a flake input and
+use `inputs.dotmatrix.packages.${system}.default` or `overlays.default`.
 
 ## Use as a tmux lock screen
 
@@ -58,4 +59,5 @@ in the author's NixOS config); the maths is the same, the code is separate.
 
 ## License
 
-MIT
+[MIT](LICENSE) © 2026 dinhanhtu. Free to use, copy, modify and share, including
+commercially, as long as the licence notice stays with the copies.

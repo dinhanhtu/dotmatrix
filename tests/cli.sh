@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MIT
 # Command-line behaviour of the built binary. Usage: tests/cli.sh ./dotmatrix
 bin=${1:?usage: cli.sh BINARY}
 fail=0

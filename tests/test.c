@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: MIT */
 #include "../src/dotmatrix.h"
 
 #include <math.h>
