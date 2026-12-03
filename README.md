@@ -5,6 +5,8 @@ A fine grid of dots is lit by one of six slow animations (aurora, ripple, rain,
 plasma, stars, radar). It picks one at random and cross-fades to another every
 30 seconds. One C file per concern, no dependencies beyond libc and libm.
 
+![dotmatrix cycling through aurora, ripple, rain and radar, with click rings](assets/demo.gif)
+
 ```
 dotmatrix -s            # screensaver: any key exits, like cmatrix -s
 dotmatrix               # interactive: keys pick styles, clicks send rings
