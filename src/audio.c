@@ -70,9 +70,23 @@ static void step_dsp(float dt, float inst, float *out_level, int *out_beat) {
 #include <windows.h>
 #include <initguid.h>
 #include <mmdeviceapi.h>
-#include <endpointvolume.h>
 
-static IAudioMeterInformation *meter;
+/* mingw-w64 only forward-declares IAudioMeterInformation (no IID, no method
+ * macros), so declare the slice of it we call. The vtable is a prefix of the
+ * real one: IUnknown, then GetPeakValue. */
+typedef struct dm_meter dm_meter;
+typedef struct {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(dm_meter *, REFIID, void **);
+    ULONG (STDMETHODCALLTYPE *AddRef)(dm_meter *);
+    ULONG (STDMETHODCALLTYPE *Release)(dm_meter *);
+    HRESULT (STDMETHODCALLTYPE *GetPeakValue)(dm_meter *, float *);
+} dm_meter_vtbl;
+struct dm_meter { const dm_meter_vtbl *lpVtbl; };
+
+static const GUID IID_dm_meter = {0xC02216F6, 0x8C67, 0x4B5B,
+                                  {0x9D, 0x00, 0xD0, 0x08, 0xE7, 0x3E, 0x00, 0x64}};
+
+static dm_meter *meter;
 static int com_init;
 
 int audio_start(void) {
@@ -92,7 +106,7 @@ int audio_start(void) {
     hr = IMMDeviceEnumerator_GetDefaultAudioEndpoint(en, eRender, eConsole, &dev);
     if (FAILED(hr) || !dev)
         goto fail;
-    hr = IMMDevice_Activate(dev, &IID_IAudioMeterInformation, CLSCTX_ALL, NULL, (void **)&meter);
+    hr = IMMDevice_Activate(dev, &IID_dm_meter, CLSCTX_ALL, NULL, (void **)&meter);
     if (FAILED(hr))
         meter = NULL;
 fail:
@@ -103,7 +117,7 @@ fail:
 
 void audio_stop(void) {
     if (meter) {
-        IAudioMeterInformation_Release(meter);
+        meter->lpVtbl->Release(meter);
         meter = NULL;
     }
     if (com_init) {
@@ -116,7 +130,7 @@ void audio_stop(void) {
 void audio_poll(float dt, float *out_level, int *out_beat) {
     float peak = 0.0f;
     if (meter)
-        IAudioMeterInformation_GetPeakValue(meter, &peak);
+        meter->lpVtbl->GetPeakValue(meter, &peak);
     step_dsp(dt, peak, out_level, out_beat);
 }
 

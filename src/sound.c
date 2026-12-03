@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: MIT */
 #define _POSIX_C_SOURCE 200809L
+#ifdef __APPLE__
+#define _DARWIN_C_SOURCE /* _POSIX_C_SOURCE alone hides mkdtemp in Apple's headers */
+#endif
 #include "dotmatrix.h"
 
 #include <math.h>

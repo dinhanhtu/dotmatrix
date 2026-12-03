@@ -9,7 +9,7 @@
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
       mkPackage = pkgs: pkgs.stdenv.mkDerivation {
         pname = "dotmatrix";
-        version = "0.3.1";
+        version = "0.3.2";
         src = self;
         makeFlags = [ "PREFIX=${placeholder "out"}" ];
         doCheck = true;
