@@ -62,6 +62,21 @@ Interactive keys (without `-s`): `q`/Esc quit · space/`n` next · `N`/`b` previ
 `1`–`6` pick · `r` auto-rotate · `t`/`T` theme · `d` dot size · `+`/`-` speed ·
 `[`/`]` brightness · `p` pause · `m` sound · `a` audio-reactive · `0` reset · any other key or a left click sends a ring.
 
+## Resource use
+
+Measured on Linux with 0.3.2 in a 190×56 terminal at the default 15 fps, on a busy
+16-core machine (so treat them as upper bounds):
+
+| | |
+|---|---|
+| CPU | 3–5% of one core per style (plasma is the heaviest); about 2% in a calm live session |
+| Memory | about 3 MB resident, one thread, ~54 KB binary |
+| Terminal output | 200–1200 KB/s depending on style; only changed cells are redrawn |
+
+Cost scales with the number of cells and with `--fps`, and your terminal emulator
+spends CPU parsing the output too. `--audio` adds a small `pw-cat`/`parec` child on
+Linux. Lower `--fps` on slow machines or over SSH.
+
 ## Development
 
 ```
