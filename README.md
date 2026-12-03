@@ -49,7 +49,7 @@ set -g lock-after-time 300
 | `-i`, `--interval SEC` | seconds between style changes, `0` = never (default 30) |
 | `-t`, `--theme NAME` | `blue` `red` `green` `violet` `amber` `mono` |
 | `-a`, `--accent RRGGBB` / `-d`, `--dim RRGGBB` | custom colours |
-| `-f`, `--fps N` | 1–120 (default 20) |
+| `-f`, `--fps N` | 1–120 (default 15) |
 | `-v`, `--speed X` | speed multiplier |
 | `-c`, `--colors MODE` | `auto` `true` `256` `none` |
 | `--dots SIZE` | `small` (default) or `large` dot glyphs |

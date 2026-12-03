@@ -145,6 +145,24 @@ static void test_render_determinism(void) {
         for (int c = 1; c < C; c += 2)
             odd_dot += a[r * C + c].glyph != GLYPH_SPACE;
     CHECK(odd_dot == 0, "odd columns stay blank");
+
+    /* both cells of a dot pair share one haze */
+    int split = 0;
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c + 1 < C; c += 2)
+            split += a[r * C + c].bg != a[r * C + c + 1].bg;
+    CHECK(split == 0, "pair cells share the same haze");
+
+    /* an odd width ends on a lone dot cell; every cell must still be written */
+    enum { OC = 7 };
+    cell_t odd[OC * R];
+    memset(odd, 0xAB, sizeof odd);
+    scene_t so = make_scene(3, 12.5f, OC, R);
+    render_frame(&so, &pal, COLORS_TRUE, odd, OC, R);
+    int stale = 0;
+    for (int i = 0; i < OC * R; i++)
+        stale += odd[i].bg == 0xABABABABu && odd[i].fg == 0xABABABABu;
+    CHECK(stale == 0, "odd width: %d cells left unwritten", stale);
 }
 
 static void test_emit(void) {

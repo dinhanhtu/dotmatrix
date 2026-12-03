@@ -41,7 +41,7 @@ static void usage(FILE *f) {
         "  -t, --theme NAME      blue|red|green|violet|amber|mono (default blue)\n"
         "  -a, --accent RRGGBB   accent colour (overrides the theme)\n"
         "  -d, --dim RRGGBB      resting dot colour (overrides the theme)\n"
-        "  -f, --fps N           frames per second (default 20)\n"
+        "  -f, --fps N           frames per second (default 15)\n"
         "  -v, --speed X         animation speed multiplier (default 1)\n"
         "  -c, --colors MODE     auto|true|256|none (default auto)\n"
         "      --dots SIZE       small|large dot glyphs (default small)\n"
@@ -379,7 +379,7 @@ static int run_live(const options_t *o, color_mode mode) {
 }
 
 int main(int argc, char **argv) {
-    options_t o = {.style = -1, .interval = 30, .fps = 20, .speed = 1};
+    options_t o = {.style = -1, .interval = 30, .fps = 15, .speed = 1};
     palette_preset("blue", &o.pal);
     if (parse_options(argc, argv, &o) != 0)
         return 2;

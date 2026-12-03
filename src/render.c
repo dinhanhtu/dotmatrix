@@ -120,34 +120,37 @@ void render_frame(const scene_t *sc, const palette_t *pal, color_mode mode,
                        accent.z * 0.5f + accent.x * 0.5f};
     const v3 flash = {0.85f, 0.96f, 1.0f};
 
+    /* The dot sits on the boundary between the two columns of a pair, so one
+     * field sample serves the dot and the haze behind both cells. */
     for (int r = 0; r < rows; r++) {
         float py = (r + 0.5f) * CELL_H;
-        for (int c = 0; c < cols; c++) {
+        for (int c = 0; c < cols; c += 2) {
             cell_t *ce = &cells[(size_t)r * cols + c];
-            float px = (c + 0.5f) * CELL_W;
+            float dx = (c + 1) * CELL_W;
 
             float soft, wave;
-            scene_rings(sc, px, py, &soft, &wave);
-            v3 fh = styled(sc, px, py);
-            float ha = clampf(fh.y + 0.22f * (soft + wave), 0, 0.6f);
-            v3 haze = mixv(mixv(accent, second, fh.z), flash, wave > soft ? 0.6f : 0.0f);
-            ce->bg = pack_color((v3){haze.x * ha, haze.y * ha, haze.z * ha}, mode);
+            scene_rings(sc, dx, py, &soft, &wave);
+            v3 f = styled(sc, dx, py);
 
-            ce->glyph = GLYPH_SPACE;
-            ce->fg = 0;
-            if ((c & 1) == 0) { /* one dot per PITCH, left column of each pair */
-                float dx = (c + 1) * CELL_W;
-                scene_rings(sc, dx, py, &soft, &wave);
-                v3 fd = styled(sc, dx, py);
-                float glow = clampf(fd.x, 0, 1);
-                float lit = clampf(glow + soft + wave, 0, 1);
-                v3 col = mixv(pal->dim, mixv(accent, second, fd.z), glow);
-                col = mixv(col, accent, soft);
-                col = mixv(col, flash, wave);
-                col = mixv(col, (v3){1.0f, 1.0f, 1.0f}, glow * glow * 0.28f);
-                float a = (0.80f + 0.20f * lit) * dot_brightness;
-                ce->fg = pack_color((v3){col.x * a, col.y * a, col.z * a}, mode);
-                ce->glyph = lit < 0.12f ? 0 : lit < 0.4f ? 1 : lit < 0.8f ? 2 : 3;
+            float ha = clampf(f.y + 0.22f * (soft + wave), 0, 0.6f);
+            v3 haze = mixv(mixv(accent, second, f.z), flash, wave > soft ? 0.6f : 0.0f);
+            uint32_t bg = pack_color((v3){haze.x * ha, haze.y * ha, haze.z * ha}, mode);
+
+            float glow = clampf(f.x, 0, 1);
+            float lit = clampf(glow + soft + wave, 0, 1);
+            v3 col = mixv(pal->dim, mixv(accent, second, f.z), glow);
+            col = mixv(col, accent, soft);
+            col = mixv(col, flash, wave);
+            col = mixv(col, (v3){1.0f, 1.0f, 1.0f}, glow * glow * 0.28f);
+            float a = (0.80f + 0.20f * lit) * dot_brightness;
+            ce->bg = bg;
+            ce->fg = pack_color((v3){col.x * a, col.y * a, col.z * a}, mode);
+            ce->glyph = lit < 0.12f ? 0 : lit < 0.4f ? 1 : lit < 0.8f ? 2 : 3;
+
+            if (c + 1 < cols) {
+                ce[1].bg = bg;
+                ce[1].fg = 0;
+                ce[1].glyph = GLYPH_SPACE;
             }
         }
     }
