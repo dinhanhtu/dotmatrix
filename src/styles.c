@@ -35,6 +35,9 @@ static float smoothstepf(float e0, float e1, float x) {
 
 static float hash2(float x, float y) { return fractf(sinf(x * 127.1f + y * 311.7f) * 43758.5453f); }
 
+/* No overflow/underflow guard like hypotf has: the inputs are screen coordinates. */
+static float dist(float dx, float dy) { return sqrtf(dx * dx + dy * dy); }
+
 static float ribbon(float t, float qx, float qy, float y0, float amp, float k, float speed, float width) {
     float centre = y0 + amp * sinf(qx * k + t * speed) + 0.4f * amp * sinf(qx * k * 2.3f - t * speed * 1.7f);
     float d = (qy - centre) / width;
@@ -45,7 +48,6 @@ v3 style_field(int style, const scene_t *sc, float px, float py) {
     const float t = sc->time;
     const float qx = px / sc->resx, qy = py / sc->resy;
     const float mx = sc->resx * 0.5f, my = sc->resy * 0.5f;
-    const float d = hypotf(px - mx, py - my);
 
     switch (style) {
     case 0: { /* aurora: two slow ribbons */
@@ -57,7 +59,8 @@ v3 style_field(int style, const scene_t *sc, float px, float py) {
         return mk(clampf(a, 0, 1), 0.26f * a, a2 / fmaxf(a, 0.001f));
     }
     case 1: { /* ripple: rings travelling from the centre to the rim */
-        float maxr = hypotf(mx, my);
+        float d = dist(px - mx, py - my);
+        float maxr = dist(mx, my);
         float u = fractf((t * 150.0f - d) / 380.0f);
         float g = expf(-u * 5.0f);
         g *= 0.3f + 0.7f * smoothstepf(90.0f, 280.0f, d);
@@ -78,6 +81,7 @@ v3 style_field(int style, const scene_t *sc, float px, float py) {
         return mk(g, 0.05f * g, h1 >= 0.72f ? 1.0f : 0.0f);
     }
     case 3: { /* plasma: interfering sine waves */
+        float d = dist(px - mx, py - my);
         float v = sinf(px * 0.010f + t * 0.6f) + sinf(py * 0.012f - t * 0.5f)
             + sinf((px + py) * 0.008f + t * 0.4f) + sinf(d * 0.015f - t * 0.7f);
         float n = v * 0.125f + 0.5f;
@@ -85,10 +89,13 @@ v3 style_field(int style, const scene_t *sc, float px, float py) {
     }
     case 4: { /* stars: dots twinkling on their own clocks */
         float h = hash2(floorf(px / PITCH), floorf(py / PITCH));
-        float tw = powf(0.5f + 0.5f * sinf(t * (0.4f + 1.6f * h) + h * 40.0f), 10.0f);
+        float s = 0.5f + 0.5f * sinf(t * (0.4f + 1.6f * h) + h * 40.0f);
+        float s2 = s * s, s4 = s2 * s2, s5 = s4 * s;
+        float tw = s5 * s5; /* s^10 without powf */
         return mk(h >= 0.55f ? tw : 0.0f, 0, h >= 0.93f ? 1.0f : 0.0f);
     }
     default: { /* radar: a sweeping beam over faint range rings */
+        float d = dist(px - mx, py - my);
         float r = 0.48f * sc->resy;
         float ang = atan2f(py - my, px - mx);
         float sweep = fractf(ang / 6.2831853f - t * 0.10f);
@@ -136,7 +143,11 @@ void scene_rings(const scene_t *sc, float px, float py, float *soft, float *wave
         float width = wavey ? 180.0f : 38.0f;
         if (age > life)
             continue;
-        float x = (hypotf(px - p->ox, py - p->oy) - age * speed) / width;
+        float dx = px - p->ox, dy = py - p->oy;
+        float x = (dist(dx, dy) - age * speed) / width;
+        /* exp(-16) ~ 1e-7: below one 8-bit colour step, so skip the expf. */
+        if (x > 4.0f || x < -4.0f)
+            continue;
         acc[wavey] += expf(-x * x) * (1.0f - age / life) * p->strength;
     }
     *soft = clampf(acc[0], 0, 1);

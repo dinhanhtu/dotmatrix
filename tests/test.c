@@ -86,6 +86,34 @@ static void test_rings(void) {
     for (int i = 0; i < MAX_PULSES * 3; i++)
         scene_fire(&many, RING_SOFT, 10, 10);
     CHECK(many.next_pulse == 0, "slot index wraps");
+
+    /* Culling far-away pulses must not change what a cell sees. */
+    scene_t busy = make_scene(0, 5.0f, 100, 30);
+    for (int k = 0; k < MAX_PULSES; k++) {
+        scene_fire(&busy, k % 2 ? RING_WAVE : RING_SOFT, 80.0f + 90.0f * k, 60.0f + 40.0f * (k % 5));
+        busy.pulses[k].t0 = busy.time - 0.17f * k;
+    }
+    float worst = 0.0f;
+    for (int y = 0; y < 480; y += 7) {
+        for (int x = 0; x < 800; x += 5) {
+            float ref[2] = {0, 0};
+            for (int k = 0; k < MAX_PULSES; k++) {
+                const pulse_t *p = &busy.pulses[k];
+                int w = p->kind == RING_WAVE;
+                float age = busy.time - p->t0, life = w ? 0.9f : 1.5f, width = w ? 180.0f : 38.0f;
+                if (age < 0.0f || age > life)
+                    continue;
+                float q = (hypotf(x - p->ox, y - p->oy) - age * (w ? 2400.0f : 460.0f)) / width;
+                ref[w] += expf(-q * q) * (1.0f - age / life) * p->strength;
+            }
+            scene_rings(&busy, (float)x, (float)y, &soft, &wave);
+            for (int w = 0; w < 2; w++) {
+                float want = ref[w] > 1.0f ? 1.0f : ref[w], got = w ? wave : soft;
+                worst = fmaxf(worst, fabsf(got - want));
+            }
+        }
+    }
+    CHECK(worst < 1e-5f, "culled rings match the full sum, worst error %g", worst);
 }
 
 static void test_render_determinism(void) {
