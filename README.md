@@ -89,6 +89,13 @@ make check          # unit tests (render, rings, output diffing, input) + CLI te
 The styles are a terminal port of a greetd login-screen shader (`backdrop.frag`
 in the author's NixOS config); the maths is the same, the code is separate.
 
+## AI disclosure
+
+This project was built with AI coding assistants (Anthropic's Claude, run through a
+coding agent) working under the maintainer's direction. The code, tests and docs were
+largely AI-written; the unit tests, CLI tests and the CI builds on Linux, macOS and
+Windows are the check on that, and bug reports are welcome.
+
 ## License
 
 [MIT](LICENSE) © 2026 dinhanhtu. Free to use, copy, modify and share, including
