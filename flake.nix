@@ -16,7 +16,12 @@
         checkTarget = "check";
         meta = {
           description = "Animated dot-matrix backdrops for the terminal";
-          license = pkgs.lib.licenses.mit;
+          license = {
+            spdxId = "PolyForm-Noncommercial-1.0.0";
+            fullName = "PolyForm Noncommercial License 1.0.0";
+            url = "https://polyformproject.org/licenses/noncommercial/1.0.0";
+            free = false;
+          };
           mainProgram = "dotmatrix";
           platforms = pkgs.lib.platforms.unix;
         };

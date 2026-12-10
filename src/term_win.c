@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 /* Windows console backend. Needs Windows 10 1809 or later for virtual
  * terminal sequences; the escape-sequence output is the same as on POSIX. */
 #include "dotmatrix.h"

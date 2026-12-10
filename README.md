@@ -98,5 +98,10 @@ Windows are the check on that, and bug reports are welcome.
 
 ## License
 
-[MIT](LICENSE) © 2026 dinhanhtu. Free to use, copy, modify and share, including
-commercially, as long as the licence notice stays with the copies.
+[PolyForm Noncommercial 1.0.0](LICENSE) © 2026 dinhanhtu. Free for personal and
+other noncommercial use (hobby, study, research, charities, schools). Commercial
+use is not permitted. This is source-available, not an open-source licence.
+
+Releases up to and including v0.3.2 were published under the MIT licence and stay
+MIT for anyone who already has them; changes from the next release on are
+PolyForm Noncommercial.
