@@ -18,21 +18,21 @@ dotmatrix --once --size 60x16 --style plasma --at 5 --colors none
 
 Prebuilt binaries for Linux (x86_64, aarch64; static), macOS (universal) and
 Windows (x86_64) are attached to each
-[release](https://github.com/travisdinh/dotmatrix/releases), with `SHA256SUMS`.
+[release](https://github.com/dinhanhtu/dotmatrix/releases), with `SHA256SUMS`.
 Windows needs Windows 10 1809 or later and a terminal with virtual-terminal
 support (Windows Terminal, or the console host). Unpack and run `dotmatrix`.
 
 From source:
 
 ```
-git clone https://github.com/travisdinh/dotmatrix && cd dotmatrix
+git clone https://github.com/dinhanhtu/dotmatrix && cd dotmatrix
 make && sudo make install          # PREFIX=/usr/local by default
 ```
 
 On Windows, build with MSYS2 MinGW (`make`), or cross-compile with
 `make TARGET_OS=windows CC=x86_64-w64-mingw32-gcc`.
 
-With Nix: `nix run github:travisdinh/dotmatrix -- -s`, or add it as a flake input and
+With Nix: `nix run github:dinhanhtu/dotmatrix -- -s`, or add it as a flake input and
 use `inputs.dotmatrix.packages.${system}.default` or `overlays.default`.
 
 ## Use as a tmux lock screen
