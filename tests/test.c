@@ -36,8 +36,9 @@ static int frames_equal(const cell_t *a, const cell_t *b, int n) {
 static void test_style_names(void) {
     CHECK(style_by_name("rain") == 2, "rain");
     CHECK(style_by_name("RAIN") == 2, "case-insensitive");
-    CHECK(style_by_name("1") == 0 && style_by_name("6") == 5, "numbers are 1-based");
-    CHECK(style_by_name("0") == -1 && style_by_name("7") == -1, "numbers out of range");
+    CHECK(style_by_name("1") == 0 && style_by_name("13") == STYLE_COUNT - 1, "numbers are 1-based");
+    CHECK(style_by_name("scope") == STYLE_COUNT - 1 && style_by_name("Fireflies") == 8, "new styles by name");
+    CHECK(style_by_name("0") == -1 && style_by_name("14") == -1, "numbers out of range");
     CHECK(style_by_name("rainy") == -1 && style_by_name("") == -1, "unknown names");
 }
 
@@ -45,6 +46,7 @@ static void test_field_ranges(void) {
     for (int s = 0; s < STYLE_COUNT; s++) {
         for (int step = 0; step < 40; step++) {
             scene_t sc = make_scene(s, step * 7.3f, 100, 30);
+            sc.audio_level = (float)(step % 5) * 0.25f;
             for (int i = 0; i < 60; i++) {
                 v3 f = style_field(s, &sc, (float)((i * 97) % 800), (float)((i * 53) % 480));
                 CHECK(f.x >= 0.0f && f.x <= 1.0f, "style %d glow %f", s, f.x);
@@ -53,6 +55,25 @@ static void test_field_ranges(void) {
             }
         }
     }
+}
+
+static float total_glow(int style, float time, float level) {
+    scene_t sc = make_scene(style, time, 100, 30);
+    sc.audio_level = level;
+    float sum = 0.0f;
+    for (float y = 8.0f; y < sc.resy; y += CELL_H)
+        for (float x = 8.0f; x < sc.resx; x += PITCH)
+            sum += style_field(style, &sc, x, y).x;
+    return sum;
+}
+
+static void test_motion_and_audio(void) {
+    for (int s = 0; s < STYLE_COUNT; s++)
+        CHECK(fabsf(total_glow(s, 5.0f, 0.0f) - total_glow(s, 9.0f, 0.0f)) > 0.01f, "style %d is static", s);
+    for (int s = STYLE_CLASSIC + STYLE_NATURE; s < STYLE_COUNT; s++)
+        CHECK(total_glow(s, 5.0f, 1.0f) > total_glow(s, 5.0f, 0.0f) * 1.05f, "style %d ignores audio level", s);
+    for (int s = 0; s < STYLE_CLASSIC + STYLE_NATURE; s++)
+        CHECK(total_glow(s, 5.0f, 1.0f) == total_glow(s, 5.0f, 0.0f), "style %d reacts to audio", s);
 }
 
 static void test_rings(void) {
@@ -239,7 +260,7 @@ static void test_input(void) {
     CHECK(input_next("q", 1, &ev) == 1 && ev.type == EV_QUIT, "q quits");
     CHECK(input_next("\x1b", 1, &ev) == 1 && ev.type == EV_QUIT, "lone Esc quits");
     CHECK(input_next("3", 1, &ev) == 1 && ev.type == EV_STYLE && ev.arg == 2, "3 selects style index 2");
-    CHECK(input_next("7", 1, &ev) == 1 && ev.type == EV_RING, "7 is not a style");
+    CHECK(input_next("9", 1, &ev) == 1 && ev.type == EV_STYLE && ev.arg == 8, "9 selects style index 8");
     CHECK(input_next(" ", 1, &ev) == 1 && ev.type == EV_NEXT, "space is next");
     CHECK(input_next("d", 1, &ev) == 1 && ev.type == EV_DOTS, "d toggles dot size");
     CHECK(input_next("D", 1, &ev) == 1 && ev.type == EV_DOTS, "D toggles dot size");
@@ -297,6 +318,7 @@ static void test_sound(void) {
 
 int main(void) {
     test_style_names();
+    test_motion_and_audio();
     test_field_ranges();
     test_rings();
     test_render_determinism();

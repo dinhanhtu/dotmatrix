@@ -6,7 +6,7 @@ dotmatrix \- animated dot-matrix backdrops for the terminal
 [\fIOPTIONS\fR]
 .SH DESCRIPTION
 .B dotmatrix
-fills the terminal with a fine grid of dots lit by one of six slow animations.
+fills the terminal with a fine grid of dots lit by one of thirteen slow animations.
 It is meant as a modern alternative to
 .BR cmatrix (1),
 for example as a screensaver or a tmux lock command.
@@ -34,6 +34,32 @@ Dots twinkling on their own timing.
 .TP
 .B radar
 A sweeping beam over faint range rings.
+.TP
+.B embers
+Sparks rising from a bed of glowing coals.
+.TP
+.B snow
+Two layers of flakes drifting down at different speeds.
+.TP
+.B fireflies
+Soft lights wandering and blinking.
+.TP
+.B waves
+Three swells with bright crests, travelling in alternating directions.
+.TP
+.B equalizer
+Bars that rise and fall with the loudness of the sound.
+.TP
+.B pulse
+Rings and a central glow that swell with the sound.
+.TP
+.B scope
+An oscilloscope line whose height follows the sound.
+.PP
+The last three react to
+.B \-\-audio
+by loudness only (the audio input gives no spectrum) and idle with a slow
+breathing motion otherwise.
 .SH OPTIONS
 .TP
 .BR \-s ", " \-\-screensaver
@@ -42,7 +68,7 @@ Exit on any key, like
 Mouse reporting is not enabled.
 .TP
 .BR \-S ", " \-\-style " \fISTYLE\fR"
-Show one style only: a name, a number 1\-6, or
+Show one style only: a name, a number 1\-13, or
 .B random
 (the default).
 .TP
@@ -114,8 +140,8 @@ Next style.
 .BR N ", " b
 Previous style.
 .TP
-.B 1\-6
-Pick a style.
+.B 1\-9
+Pick one of the first nine styles; \fBn\fR and \fBN\fR reach the rest.
 .TP
 .B r
 Toggle automatic style rotation.

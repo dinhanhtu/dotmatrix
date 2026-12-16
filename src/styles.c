@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
 #include "dotmatrix.h"
+#include "fx.h"
 
 #include <ctype.h>
 #include <math.h>
@@ -8,6 +9,7 @@
 
 const char *const style_names[STYLE_COUNT] = {
     "aurora", "ripple", "rain", "plasma", "stars", "radar",
+    "embers", "snow", "fireflies", "waves", "equalizer", "pulse", "scope",
 };
 
 int style_by_name(const char *s) {
@@ -24,20 +26,6 @@ int style_by_name(const char *s) {
     return -1;
 }
 
-static v3 mk(float x, float y, float z) { return (v3){x, y, z}; }
-static float clampf(float x, float lo, float hi) { return x < lo ? lo : (x > hi ? hi : x); }
-static float fractf(float x) { return x - floorf(x); }
-
-static float smoothstepf(float e0, float e1, float x) {
-    float t = clampf((x - e0) / (e1 - e0), 0.0f, 1.0f);
-    return t * t * (3.0f - 2.0f * t);
-}
-
-static float hash2(float x, float y) { return fractf(sinf(x * 127.1f + y * 311.7f) * 43758.5453f); }
-
-/* No overflow/underflow guard like hypotf has: the inputs are screen coordinates. */
-static float dist(float dx, float dy) { return sqrtf(dx * dx + dy * dy); }
-
 static float ribbon(float t, float qx, float qy, float y0, float amp, float k, float speed, float width) {
     float centre = y0 + amp * sinf(qx * k + t * speed) + 0.4f * amp * sinf(qx * k * 2.3f - t * speed * 1.7f);
     float d = (qy - centre) / width;
@@ -45,6 +33,11 @@ static float ribbon(float t, float qx, float qy, float y0, float amp, float k, f
 }
 
 v3 style_field(int style, const scene_t *sc, float px, float py) {
+    if (style >= STYLE_CLASSIC + STYLE_NATURE)
+        return music_field(style - STYLE_CLASSIC - STYLE_NATURE, sc, px, py);
+    if (style >= STYLE_CLASSIC)
+        return nature_field(style - STYLE_CLASSIC, sc, px, py);
+
     const float t = sc->time;
     const float qx = px / sc->resx, qy = py / sc->resy;
     const float mx = sc->resx * 0.5f, my = sc->resy * 0.5f;

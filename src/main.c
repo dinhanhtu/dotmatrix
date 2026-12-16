@@ -36,7 +36,7 @@ static void usage(FILE *f) {
         "Animated dot-matrix backdrops for the terminal.\n"
         "\n"
         "  -s, --screensaver     exit on any key (like cmatrix -s)\n"
-        "  -S, --style STYLE     aurora|ripple|rain|plasma|stars|radar or 1-6 (default: random)\n"
+        "  -S, --style STYLE     a name from --list, or 1-13 (default: random)\n"
         "  -i, --interval SEC    seconds between random style changes, 0 = never (default 30)\n"
         "  -t, --theme NAME      blue|red|green|violet|amber|mono (default blue)\n"
         "  -a, --accent RRGGBB   accent colour (overrides the theme)\n"
@@ -55,7 +55,7 @@ static void usage(FILE *f) {
         "  -V, --version\n"
         "  -h, --help\n"
         "\n"
-        "Keys (without -s): q/Esc quit, space/n next, N/b previous, 1-6 pick a style,\n"
+        "Keys (without -s): q/Esc quit, space/n next, N/b previous, 1-9 pick a style,\n"
         "r auto-rotate, t/T theme, d dot size, +/- speed, [/] brightness, p pause,\n"
         "m sound, a audio-reactive, 0 reset. Any other key or a mouse click sends a ring.\n");
 }

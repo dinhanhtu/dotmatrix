@@ -1,5 +1,5 @@
 #!/bin/sh
-# SPDX-License-Identifier: MIT
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 # Command-line behaviour of the built binary. Usage: tests/cli.sh ./dotmatrix
 bin=${1:?usage: cli.sh BINARY}
 fail=0
@@ -11,7 +11,7 @@ g2=$(printf '\342\210\231')     # bullet operator
 g3=$(printf '\342\200\242')     # bullet
 g4=$(printf '\342\227\217')     # black circle
 # --once prints exactly ROWS lines of COLS cells with no colour codes in plain mode.
-for s in aurora ripple rain plasma stars radar; do
+for s in aurora ripple rain plasma stars radar embers snow fireflies waves equalizer pulse scope; do
     out=$("$bin" --once --size 40x10 --style "$s" --at 7 --colors none) || bad "$s exited non-zero"
     lines=$(printf '%s\n' "$out" | wc -l)
     [ "$lines" -eq 10 ] || bad "$s: expected 10 lines, got $lines"

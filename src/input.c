@@ -59,7 +59,7 @@ size_t input_next(const char *buf, size_t len, event_t *ev) {
     case 'm': case 'M': ev->type = EV_SOUND; break;
     case 'a': case 'A': ev->type = EV_AUDIO; break;
     default:
-        if (c >= '1' && c <= '0' + STYLE_COUNT) {
+        if (c >= '1' && c <= '9' && c - '1' < STYLE_COUNT) {
             ev->type = EV_STYLE;
             ev->arg = c - '1';
         } else if (c >= 0x20 || c == '\r' || c == '\n') {

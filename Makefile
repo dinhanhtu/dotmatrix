@@ -18,15 +18,15 @@ TERM_SRC = src/term.c
 EXE      =
 endif
 
-SRC  = src/main.c src/styles.c src/render.c src/input.c src/sound.c src/audio.c $(TERM_SRC)
-LIB  = src/styles.c src/render.c src/input.c src/sound.c src/audio.c
+SRC  = src/main.c src/styles.c src/fx_nature.c src/fx_music.c src/render.c src/input.c src/sound.c src/audio.c $(TERM_SRC)
+LIB  = src/styles.c src/fx_nature.c src/fx_music.c src/render.c src/input.c src/sound.c src/audio.c
 
 all: dotmatrix$(EXE)
 
-dotmatrix$(EXE): $(SRC) src/dotmatrix.h
+dotmatrix$(EXE): $(SRC) src/dotmatrix.h src/fx.h
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $(SRC) $(LDLIBS)
 
-tests/test$(EXE): tests/test.c $(LIB) src/dotmatrix.h
+tests/test$(EXE): tests/test.c $(LIB) src/dotmatrix.h src/fx.h
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ tests/test.c $(LIB) $(LDLIBS)
 
 check: tests/test$(EXE) dotmatrix$(EXE)

@@ -7,7 +7,11 @@
 
 #define DM_VERSION "0.3.2"
 
-#define STYLE_COUNT 6
+/* Styles 0..5 are the classic ones in styles.c, then natural and music-reactive. */
+#define STYLE_CLASSIC 6
+#define STYLE_NATURE 4
+#define STYLE_MUSIC 3
+#define STYLE_COUNT (STYLE_CLASSIC + STYLE_NATURE + STYLE_MUSIC)
 #define THEME_COUNT 6
 #define MAX_PULSES 8
 
@@ -62,6 +66,9 @@ extern const char *const style_names[STYLE_COUNT];
 int style_by_name(const char *s); /* name or 1-based number; -1 if unknown */
 /* (glow, haze, tint), each 0..1, of one style at a virtual-px position. */
 v3 style_field(int style, const scene_t *sc, float px, float py);
+/* fx_nature.c, fx_music.c: field of the which-th style of the group. */
+v3 nature_field(int which, const scene_t *sc, float px, float py);
+v3 music_field(int which, const scene_t *sc, float px, float py);
 void scene_init(scene_t *sc, int style);
 void scene_resize(scene_t *sc, int cols, int rows);
 void scene_fire(scene_t *sc, ring_kind kind, float ox, float oy);

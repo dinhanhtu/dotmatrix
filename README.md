@@ -1,9 +1,10 @@
 # dotmatrix
 
 Animated dot-matrix backdrops for the terminal — a modern take on `cmatrix`.
-A fine grid of dots is lit by one of six slow animations (aurora, ripple, rain,
-plasma, stars, radar). It picks one at random and cross-fades to another every
-30 seconds. One C file per concern, no dependencies beyond libc and libm.
+A fine grid of dots is lit by one of thirteen slow animations: classic (aurora,
+ripple, rain, plasma, stars, radar), natural (embers, snow, fireflies, waves) and
+music-reactive (equalizer, pulse, scope). It picks one at random and cross-fades to
+another every 30 seconds. One C file per concern, no dependencies beyond libc and libm.
 
 ![dotmatrix cycling through aurora, ripple, rain and radar, with click rings](assets/demo.gif)
 
@@ -47,7 +48,7 @@ set -g lock-after-time 300
 | Option | Meaning |
 |---|---|
 | `-s`, `--screensaver` | exit on any key |
-| `-S`, `--style STYLE` | `aurora` `ripple` `rain` `plasma` `stars` `radar`, `1`-`6`, or `random` (default) |
+| `-S`, `--style STYLE` | a name from `--list` (e.g. `snow`, `equalizer`), `1`-`13`, or `random` (default) |
 | `-i`, `--interval SEC` | seconds between style changes, `0` = never (default 30) |
 | `-t`, `--theme NAME` | `blue` `red` `green` `violet` `amber` `mono` |
 | `-a`, `--accent RRGGBB` / `-d`, `--dim RRGGBB` | custom colours |
@@ -56,13 +57,17 @@ set -g lock-after-time 300
 | `-c`, `--colors MODE` | `auto` `true` `256` `none` |
 | `--dots SIZE` | `small` (default) or `large` dot glyphs |
 | `--sound` | enable sound effects on keys and clicks |
-| `--audio` | react to speaker audio output (music, meetings) |
+| `--audio` | react to speaker audio output (music, meetings); drives `equalizer`, `pulse` and `scope`, and adds a ring on each beat |
 | `--once [--at SEC] [--size CxR]` | print one frame to stdout |
 | `-l`, `--list`, `-V`, `-h` | list, version, help |
 
 Interactive keys (without `-s`): `q`/Esc quit · space/`n` next · `N`/`b` previous ·
-`1`–`6` pick · `r` auto-rotate · `t`/`T` theme · `d` dot size · `+`/`-` speed ·
+`1`–`9` pick (`n`/`N` reach the rest) · `r` auto-rotate · `t`/`T` theme · `d` dot size · `+`/`-` speed ·
 `[`/`]` brightness · `p` pause · `m` sound · `a` audio-reactive · `0` reset · any other key or a left click sends a ring.
+
+The music-reactive styles move with how loud the sound is, not with its pitch: the
+audio input gives loudness and beats, not a spectrum, so the equalizer's bars are
+synthesised from the level. Without `--audio` they idle with a slow breathing motion.
 
 ## Resource use
 
