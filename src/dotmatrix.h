@@ -5,7 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define DM_VERSION "0.3.2"
+#define DM_VERSION "0.4.0"
 
 /* Styles 0..5 are the classic ones in styles.c, then natural and music-reactive. */
 #define STYLE_CLASSIC 6
