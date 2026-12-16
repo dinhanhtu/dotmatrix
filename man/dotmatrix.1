@@ -58,8 +58,10 @@ An oscilloscope line whose height follows the sound.
 .PP
 The last three react to
 .B \-\-audio
-by loudness only (the audio input gives no spectrum) and idle with a slow
-breathing motion otherwise.
+by drawing the spectrum when
+.BR cava (1)
+is installed, otherwise by loudness only, and idle with a slow
+breathing motion without audio.
 .SH OPTIONS
 .TP
 .BR \-s ", " \-\-screensaver
@@ -104,7 +106,10 @@ Enable interactive sound effects on key presses and mouse clicks.
 .TP
 .B \-\-audio
 React to speaker audio output (music, meetings). Uses PipeWire or PulseAudio on
-Linux and WASAPI on Windows.
+Linux and WASAPI on Windows. If
+.BR cava (1)
+is on the PATH it is started with its own temporary configuration (your cava
+config is not read) to supply a spectrum; without it only loudness and beats are used.
 .TP
 .B \-\-seed \fIN\fR
 Seed for the random style choice.

@@ -242,7 +242,7 @@ static int run_live(const options_t *o, color_mode mode) {
 
         if (audio_on) {
             int beat = 0;
-            audio_poll((float)dt, &sc.audio_level, &beat);
+            sc.has_bands = audio_poll((float)dt, &sc.audio_level, &beat, sc.bands);
             if (beat && sc.resx > 0 && sc.resy > 0) {
                 float ox = sc.resx * (0.25f + 0.5f * ((float)rand() / (float)RAND_MAX));
                 float oy = sc.resy * (0.25f + 0.5f * ((float)rand() / (float)RAND_MAX));
@@ -250,6 +250,7 @@ static int run_live(const options_t *o, color_mode mode) {
             }
         } else {
             sc.audio_level = 0.0f;
+            sc.has_bands = 0;
         }
 
         int c, r;

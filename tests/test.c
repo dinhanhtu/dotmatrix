@@ -76,6 +76,49 @@ static void test_motion_and_audio(void) {
         CHECK(total_glow(s, 5.0f, 1.0f) == total_glow(s, 5.0f, 0.0f), "style %d reacts to audio", s);
 }
 
+static float half_glow(int style, const scene_t *sc, int right) {
+    float sum = 0.0f;
+    for (float y = 8.0f; y < sc->resy; y += CELL_H)
+        for (float x = right ? sc->resx / 2 : 0.0f; x < (right ? sc->resx : sc->resx / 2); x += PITCH)
+            sum += style_field(style, sc, x, y).x;
+    return sum;
+}
+
+static void test_spectrum(void) {
+    float b[BANDS];
+    CHECK(cava_parse("0;500;1000;\n", 12, b) == 3 && b[0] == 0.0f && b[1] == 0.5f && b[2] == 1.0f && b[3] == 0.0f,
+          "cava frame parsed, missing bars are 0");
+    CHECK(cava_parse("5000;1\n", 7, b) == 2 && b[0] == 1.0f, "values clamp to 1");
+    const char two[] = "100;200\n300;400\n900;";
+    CHECK(cava_parse(two, sizeof two - 1, b) == 2 && b[0] == 0.3f, "newest complete line wins, partial tail ignored");
+    CHECK(cava_parse("100;200", 7, b) == 0, "no newline yet, no frame");
+
+    scene_t sc = make_scene(STYLE_CLASSIC + STYLE_NATURE, 5.0f, 100, 30); /* equalizer */
+    sc.has_bands = 1;
+    for (int i = BANDS / 2; i < BANDS; i++)
+        sc.bands[i] = 1.0f;
+    CHECK(half_glow(sc.style_a, &sc, 1) > half_glow(sc.style_a, &sc, 0) * 1.5f, "equalizer follows loud bars on the right");
+    for (int i = 0; i < BANDS; i++)
+        sc.bands[i] = i < BANDS / 2 ? 1.0f : 0.0f;
+    CHECK(half_glow(sc.style_a, &sc, 0) > half_glow(sc.style_a, &sc, 1) * 1.5f, "equalizer follows loud bars on the left");
+
+    for (int s = STYLE_CLASSIC + STYLE_NATURE; s < STYLE_COUNT; s++) {
+        scene_t q = make_scene(s, 5.0f, 100, 30), l = q;
+        q.has_bands = l.has_bands = 1;
+        for (int i = 0; i < BANDS; i++)
+            l.bands[i] = 1.0f;
+        float quiet = 0.0f, loud = 0.0f;
+        for (float y = 8.0f; y < q.resy; y += CELL_H)
+            for (float x = 8.0f; x < q.resx; x += PITCH) {
+                v3 a = style_field(s, &q, x, y), c = style_field(s, &l, x, y);
+                CHECK(c.x >= 0.0f && c.x <= 1.0f && c.y >= 0.0f && c.y <= 0.6f, "style %d out of range with spectrum", s);
+                quiet += a.x;
+                loud += c.x;
+            }
+        CHECK(loud != quiet, "style %d ignores the spectrum", s);
+    }
+}
+
 static void test_rings(void) {
     scene_t sc = make_scene(0, 10.0f, 100, 30);
     float soft, wave;
@@ -320,6 +363,7 @@ int main(void) {
     test_style_names();
     test_motion_and_audio();
     test_field_ranges();
+    test_spectrum();
     test_rings();
     test_render_determinism();
     test_emit();

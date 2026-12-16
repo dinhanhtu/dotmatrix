@@ -34,12 +34,16 @@ typedef struct {
     int kind;       /* ring_kind */
 } pulse_t;
 
+#define BANDS 24
+
 typedef struct {
     float time;           /* seconds, already scaled by the speed setting */
     float resx, resy;     /* virtual px */
     int style_a, style_b; /* style being faded out / in */
     float blend;          /* 0 = all style_a, 1 = all style_b */
     float audio_level;    /* 0..1 speaker energy when audio-reactive is on */
+    float bands[BANDS];   /* 0..1 spectrum, bass first; valid only when has_bands */
+    int has_bands;
     pulse_t pulses[MAX_PULSES];
     int next_pulse;
 } scene_t;
@@ -117,11 +121,21 @@ size_t sound_build_wav(sound_kind kind, uint8_t *buf, size_t cap);
 void sound_play(sound_kind kind);
 void sound_cleanup(void);
 
-/* audio.c */
+/* audio.c: loudness and beats from the speaker output. When the cava program
+ * is installed, audio_poll also fills a spectrum and returns 1; otherwise 0. */
 int audio_start(void);
 void audio_stop(void);
-void audio_poll(float dt, float *out_level, int *out_beat);
+int audio_poll(float dt, float *out_level, int *out_beat, float *bands);
 float audio_rms_s16(const int16_t *samples, size_t count);
+
+/* cava.c: spectrum from the optional cava program (raw ASCII output, BANDS bars). */
+size_t cava_parse(const char *buf, size_t len, float *bands);
+float cava_energy(const float *bands);
+#ifndef _WIN32
+int cava_start(const char *bin);
+void cava_stop(void);
+int cava_poll(float *bands);
+#endif
 
 /* term.c (POSIX) or term_win.c (Windows) */
 int term_stdout_is_tty(void);

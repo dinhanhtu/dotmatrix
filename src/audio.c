@@ -127,11 +127,13 @@ void audio_stop(void) {
     reset_dsp();
 }
 
-void audio_poll(float dt, float *out_level, int *out_beat) {
+int audio_poll(float dt, float *out_level, int *out_beat, float *bands) {
+    (void)bands;
     float peak = 0.0f;
     if (meter)
         meter->lpVtbl->GetPeakValue(meter, &peak);
     step_dsp(dt, peak, out_level, out_beat);
+    return 0;
 }
 
 #else
@@ -149,6 +151,7 @@ void audio_poll(float dt, float *out_level, int *out_beat) {
 
 static int cap_fd = -1;
 static pid_t cap_pid = -1;
+static int cava_on;
 
 static int find_in_path(const char *name, char *out, size_t cap) {
     const char *path = getenv("PATH");
@@ -172,7 +175,7 @@ static int find_in_path(const char *name, char *out, size_t cap) {
     return 0;
 }
 
-int audio_start(void) {
+static int rms_start(void) {
     if (cap_fd >= 0)
         return 0;
     reset_dsp();
@@ -233,7 +236,22 @@ int audio_start(void) {
     return 0;
 }
 
+/* cava gives a spectrum; without it we read the raw stream and only get loudness. */
+int audio_start(void) {
+    if (cava_on || cap_fd >= 0)
+        return 0;
+    reset_dsp();
+    char bin[PATH_MAX];
+    if (find_in_path("cava", bin, sizeof bin) && cava_start(bin) == 0) {
+        cava_on = 1;
+        return 0;
+    }
+    return rms_start();
+}
+
 void audio_stop(void) {
+    cava_stop();
+    cava_on = 0;
     if (cap_fd >= 0) {
         close(cap_fd);
         cap_fd = -1;
@@ -246,7 +264,17 @@ void audio_stop(void) {
     reset_dsp();
 }
 
-void audio_poll(float dt, float *out_level, int *out_beat) {
+int audio_poll(float dt, float *out_level, int *out_beat, float *bands) {
+    if (cava_on) {
+        int r = cava_poll(bands);
+        if (r >= 0) {
+            step_dsp(dt, cava_energy(bands), out_level, out_beat);
+            return 1;
+        }
+        cava_stop(); /* it quit (no audio server?): carry on without a spectrum */
+        cava_on = 0;
+        rms_start();
+    }
     float inst = 0.0f;
     if (cap_fd >= 0) {
         int16_t buf[1024];
@@ -270,6 +298,7 @@ void audio_poll(float dt, float *out_level, int *out_beat) {
             inst = 0.0f;
     }
     step_dsp(dt, inst, out_level, out_beat);
+    return 0;
 }
 
 #endif

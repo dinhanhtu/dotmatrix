@@ -6,7 +6,7 @@ ripple, rain, plasma, stars, radar), natural (embers, snow, fireflies, waves) an
 music-reactive (equalizer, pulse, scope). It picks one at random and cross-fades to
 another every 30 seconds. One C file per concern, no dependencies beyond libc and libm.
 
-![dotmatrix cycling through aurora, ripple, rain and radar, with click rings](assets/demo.gif)
+![dotmatrix cycling through aurora, snow, fireflies, waves and pulse, with a click ring](assets/demo.gif)
 
 ```
 dotmatrix -s            # screensaver: any key exits, like cmatrix -s
@@ -65,24 +65,27 @@ Interactive keys (without `-s`): `q`/Esc quit · space/`n` next · `N`/`b` previ
 `1`–`9` pick (`n`/`N` reach the rest) · `r` auto-rotate · `t`/`T` theme · `d` dot size · `+`/`-` speed ·
 `[`/`]` brightness · `p` pause · `m` sound · `a` audio-reactive · `0` reset · any other key or a left click sends a ring.
 
-The music-reactive styles move with how loud the sound is, not with its pitch: the
-audio input gives loudness and beats, not a spectrum, so the equalizer's bars are
-synthesised from the level. Without `--audio` they idle with a slow breathing motion.
+The music-reactive styles draw the real spectrum when [cava](https://github.com/karlstav/cava)
+is installed (bass on the left, treble on the right). Without cava they follow only
+how loud the sound is, not its pitch, and the shapes are synthesised from the level.
+Without `--audio` they idle with a slow breathing motion. Nothing needs configuring:
+dotmatrix uses cava if it finds it on your `PATH`, and runs its own small config, so
+your `~/.config/cava` is not used.
 
 ## Resource use
 
-Measured on Linux with 0.3.2 in a 190×56 terminal at the default 15 fps, on a busy
+Measured on Linux (0.3.2; the styles added in 0.4.0 cost 0.2–0.8 ms per frame, in the same range) in a 190×56 terminal at the default 15 fps, on a busy
 16-core machine (so treat them as upper bounds):
 
 | | |
 |---|---|
-| CPU | 3–5% of one core per style (plasma is the heaviest); about 2% in a calm live session |
+| CPU | 3–5% of one core per style (plasma and waves are the heaviest); about 2% in a calm live session |
 | Memory | about 3 MB resident, one thread, ~54 KB binary |
 | Terminal output | 200–1200 KB/s depending on style; only changed cells are redrawn |
 
 Cost scales with the number of cells and with `--fps`, and your terminal emulator
-spends CPU parsing the output too. `--audio` adds a small `pw-cat`/`parec` child on
-Linux. Lower `--fps` on slow machines or over SSH.
+spends CPU parsing the output too. `--audio` adds a small `cava` (or `pw-cat`/`parec`) child on
+Linux and macOS. Lower `--fps` on slow machines or over SSH.
 
 ## Development
 

@@ -91,7 +91,7 @@ static v3 waves(const scene_t *sc, float px, float py) {
     const float t = sc->time;
     const float qx = px / sc->resx;
     float glow = 0.0f, haze = 0.0f, tint = 0.0f, wsum = 0.0f;
-    float h = hash2(floorf(px / PITCH), floorf(py / PITCH));
+    float h = -1.0f;
     for (int k = 0; k < 3; k++) {
         float dir = (k & 1) ? -1.0f : 1.0f;
         float kx = 7.0f + 2.3f * (float)k, w = 0.35f + 0.08f * (float)k;
@@ -100,8 +100,14 @@ static v3 waves(const scene_t *sc, float px, float py) {
             + 0.35f * sinf(qx * kx * 2.1f + dir * t * w * 1.3f + (float)k));
         float d = py - y;
         float e = d / (PITCH * 0.9f);
-        float crest = expf(-e * e) * (0.7f + 0.3f * sinf(t * 2.0f + h * 30.0f));
-        float body = d > 0.0f ? 0.12f * expf(-d / (sc->resy * 0.14f)) : 0.0f;
+        float crest = 0.0f, body = 0.0f;
+        if (fabsf(e) < 3.0f) { /* beyond 3 widths the crest is under 0.01% */
+            if (h < 0.0f)
+                h = hash2(floorf(px / PITCH), floorf(py / PITCH));
+            crest = expf(-e * e) * (0.7f + 0.3f * sinf(t * 2.0f + h * 30.0f));
+        }
+        if (d > 0.0f && d < sc->resy * 0.7f)
+            body = 0.12f * expf(-d / (sc->resy * 0.14f));
         glow += crest * (0.85f - 0.12f * (float)k);
         haze += body + 0.05f * crest;
         tint += (float)k * 0.5f * (crest + body);

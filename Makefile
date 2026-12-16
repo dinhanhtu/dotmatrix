@@ -18,8 +18,8 @@ TERM_SRC = src/term.c
 EXE      =
 endif
 
-SRC  = src/main.c src/styles.c src/fx_nature.c src/fx_music.c src/render.c src/input.c src/sound.c src/audio.c $(TERM_SRC)
-LIB  = src/styles.c src/fx_nature.c src/fx_music.c src/render.c src/input.c src/sound.c src/audio.c
+SRC  = src/main.c src/styles.c src/fx_nature.c src/fx_music.c src/render.c src/input.c src/sound.c src/audio.c src/cava.c $(TERM_SRC)
+LIB  = src/styles.c src/fx_nature.c src/fx_music.c src/render.c src/input.c src/sound.c src/audio.c src/cava.c
 
 all: dotmatrix$(EXE)
 

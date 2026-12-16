@@ -17,6 +17,23 @@ static inline float smoothstepf(float e0, float e1, float x) {
 
 static inline float hash2(float x, float y) { return fractf(sinf(x * 127.1f + y * 311.7f) * 43758.5453f); }
 
+/* Spectrum at horizontal position qx (0..1), interpolated between bars. */
+static inline float band_at(const scene_t *sc, float qx) {
+    float f = clampf(qx, 0.0f, 1.0f) * (BANDS - 1);
+    int i = (int)f;
+    if (i > BANDS - 2)
+        i = BANDS - 2;
+    float w = f - (float)i;
+    return sc->bands[i] * (1.0f - w) + sc->bands[i + 1] * w;
+}
+
+static inline float band_mean(const scene_t *sc, int from, int to) {
+    float sum = 0.0f;
+    for (int i = from; i < to; i++)
+        sum += sc->bands[i];
+    return sum / (float)(to - from);
+}
+
 /* No overflow/underflow guard like hypotf has: the inputs are screen coordinates. */
 static inline float dist(float dx, float dy) { return sqrtf(dx * dx + dy * dy); }
 
