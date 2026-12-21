@@ -50,6 +50,7 @@ size_t input_next(const char *buf, size_t len, event_t *ev) {
     case '-': case '_': ev->type = EV_SLOWER; break;
     case 'p': case 'P': ev->type = EV_PAUSE; break;
     case 'd': case 'D': ev->type = EV_DOTS; break;
+    case 'g': case 'G': ev->type = EV_GRID; break;
     case 't': ev->type = EV_THEME_NEXT; break;
     case 'T': ev->type = EV_THEME_PREV; break;
     case 'r': case 'R': ev->type = EV_AUTO_ROTATE; break;

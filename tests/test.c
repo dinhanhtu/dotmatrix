@@ -203,7 +203,9 @@ static void test_render_determinism(void) {
     render_frame(&ref, &pal, COLORS_TRUE, b, C, R);
     CHECK(frames_equal(a, b, C * R), "blend 1 equals style_b");
 
-    /* dots only on even columns */
+    /* square grid: dots only on even columns */
+    render_set_grid(0);
+    render_frame(&s2, &pal, COLORS_TRUE, a, C, R);
     int odd_dot = 0;
     for (int r = 0; r < R; r++)
         for (int c = 1; c < C; c += 2)
@@ -227,6 +229,18 @@ static void test_render_determinism(void) {
     for (int i = 0; i < OC * R; i++)
         stale += odd[i].bg == 0xABABABABu && odd[i].fg == 0xABABABABu;
     CHECK(stale == 0, "odd width: %d cells left unwritten", stale);
+
+    /* hex grid: even rows have dots on even cols, odd rows on odd cols */
+    render_set_grid(1);
+    render_frame(&s1, &pal, COLORS_TRUE, a, C, R);
+    int hex_bad = 0;
+    for (int r = 0; r < R; r++)
+        for (int c = 0; c < C; c++) {
+            int expect_dot = (c & 1) == (r & 1);
+            int is_dot = a[r * C + c].glyph != GLYPH_SPACE;
+            hex_bad += is_dot != expect_dot;
+        }
+    CHECK(hex_bad == 0, "hex grid staggers dots on odd rows");
 }
 
 static void test_emit(void) {

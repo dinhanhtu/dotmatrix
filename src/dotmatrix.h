@@ -86,6 +86,8 @@ int palette_preset_index(const char *name);
 int palette_preset_by_index(int idx, palette_t *out);
 void render_set_dots(int large); /* 0 = small (default), 1 = large */
 int render_get_dots(void);
+void render_set_grid(int hex); /* 0 = square, 1 = hex (default) */
+int render_get_grid(void);
 void render_set_brightness(float b);
 float render_get_brightness(void);
 uint32_t pack_color(v3 c, color_mode mode);
@@ -102,7 +104,7 @@ size_t emit_plain(const cell_t *cur, int cols, int rows, color_mode mode, char *
 /* input.c */
 typedef enum {
     EV_NONE, EV_QUIT, EV_NEXT, EV_PREV, EV_STYLE, EV_FASTER, EV_SLOWER,
-    EV_PAUSE, EV_DOTS, EV_THEME_NEXT, EV_THEME_PREV, EV_AUTO_ROTATE,
+    EV_PAUSE, EV_DOTS, EV_GRID, EV_THEME_NEXT, EV_THEME_PREV, EV_AUTO_ROTATE,
     EV_RESET, EV_BRIGHTER, EV_DIMMER, EV_SOUND, EV_AUDIO, EV_RING, EV_CLICK
 } ev_type;
 

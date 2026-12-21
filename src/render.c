@@ -104,6 +104,7 @@ uint32_t pack_color(v3 c, color_mode mode) {
 /* ---- frame ------------------------------------------------------------- */
 
 static float dot_brightness = 1.0f;
+static int grid_hex = 1;
 
 static v3 styled(const scene_t *sc, float px, float py) {
     if (sc->blend < 0.001f)
@@ -121,10 +122,22 @@ void render_frame(const scene_t *sc, const palette_t *pal, color_mode mode,
     const v3 flash = {0.85f, 0.96f, 1.0f};
 
     /* The dot sits on the boundary between the two columns of a pair, so one
-     * field sample serves the dot and the haze behind both cells. */
+     * field sample serves the dot and the haze behind both cells. In hex mode,
+     * odd rows shift by one column so dots form a staggered grid. */
     for (int r = 0; r < rows; r++) {
         float py = (r + 0.5f) * CELL_H;
-        for (int c = 0; c < cols; c += 2) {
+        int start = (grid_hex && (r & 1)) ? 1 : 0;
+        if (start && cols > 0) {
+            float soft, wave;
+            scene_rings(sc, 0.5f * CELL_W, py, &soft, &wave);
+            v3 f = styled(sc, 0.5f * CELL_W, py);
+            float ha = clampf(f.y + 0.22f * (soft + wave), 0, 0.6f);
+            v3 haze = mixv(mixv(accent, second, f.z), flash, wave > soft ? 0.6f : 0.0f);
+            cells[(size_t)r * cols].bg = pack_color((v3){haze.x * ha, haze.y * ha, haze.z * ha}, mode);
+            cells[(size_t)r * cols].fg = 0;
+            cells[(size_t)r * cols].glyph = GLYPH_SPACE;
+        }
+        for (int c = start; c < cols; c += 2) {
             cell_t *ce = &cells[(size_t)r * cols + c];
             float dx = (c + 1) * CELL_W;
 
@@ -168,6 +181,8 @@ static int dots_large;
 
 void render_set_dots(int large) { dots_large = large != 0; }
 int render_get_dots(void) { return dots_large; }
+void render_set_grid(int hex) { grid_hex = hex != 0; }
+int render_get_grid(void) { return grid_hex; }
 void render_set_brightness(float b) { dot_brightness = clampf(b, 0.4f, 2.0f); }
 float render_get_brightness(void) { return dot_brightness; }
 

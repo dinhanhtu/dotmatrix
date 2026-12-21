@@ -45,6 +45,7 @@ static void usage(FILE *f) {
         "  -v, --speed X         animation speed multiplier (default 1)\n"
         "  -c, --colors MODE     auto|true|256|none (default auto)\n"
         "      --dots SIZE       small|large dot glyphs (default small)\n"
+        "      --grid TYPE       square|hex dot grid (default hex)\n"
         "      --sound           enable sound effects on keys and clicks\n"
         "      --audio           react to speaker audio output (music, meetings)\n"
         "      --seed N          seed the random style choice\n"
@@ -56,7 +57,7 @@ static void usage(FILE *f) {
         "  -h, --help\n"
         "\n"
         "Keys (without -s): q/Esc quit, space/n next, N/b previous, 1-9 pick a style,\n"
-        "r auto-rotate, t/T theme, d dot size, +/- speed, [/] brightness, p pause,\n"
+        "r auto-rotate, t/T theme, d dot size, g grid type, +/- speed, [/] brightness, p pause,\n"
         "m sound, a audio-reactive, 0 reset. Any other key or a mouse click sends a ring.\n");
 }
 
@@ -76,6 +77,7 @@ static int parse_options(int argc, char **argv, options_t *o) {
         {"colors", required_argument, 0, 'c'}, {"seed", required_argument, 0, 1000},
         {"once", no_argument, 0, 1001}, {"at", required_argument, 0, 1002},
         {"size", required_argument, 0, 1003}, {"dots", required_argument, 0, 1004},
+        {"grid", required_argument, 0, 1007},
         {"sound", no_argument, 0, 1005}, {"audio", no_argument, 0, 1006},
         {"list", no_argument, 0, 'l'},
         {"version", no_argument, 0, 'V'}, {"help", no_argument, 0, 'h'}, {0, 0, 0, 0},
@@ -158,6 +160,14 @@ static int parse_options(int argc, char **argv, options_t *o) {
             break;
         case 1005: o->sound = 1; break;
         case 1006: o->audio = 1; break;
+        case 1007:
+            if (!strcmp(optarg, "square")) render_set_grid(0);
+            else if (!strcmp(optarg, "hex")) render_set_grid(1);
+            else {
+                fprintf(stderr, "dotmatrix: --grid is square or hex\n");
+                return -1;
+            }
+            break;
         case 'l': list_all(); exit(0);
         case 'V': printf("dotmatrix %s\n", DM_VERSION); exit(0);
         case 'h': usage(stdout); exit(0);
@@ -324,6 +334,10 @@ static int run_live(const options_t *o, color_mode mode) {
             case EV_PAUSE: paused_at = paused_at < 0 ? sc.time : -1; break;
             case EV_DOTS:
                 render_set_dots(!render_get_dots());
+                memset(prev, 0xff, (size_t)cols * rows * sizeof *prev);
+                break;
+            case EV_GRID:
+                render_set_grid(!render_get_grid());
                 memset(prev, 0xff, (size_t)cols * rows * sizeof *prev);
                 break;
             case EV_THEME_NEXT:
